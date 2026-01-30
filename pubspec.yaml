@@ -1,0 +1,27 @@
+name: retro_darts
+description: "A new Flutter project."
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.1
+dependencies:
+  animated_text_lerp: ^2.0.0
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  font_awesome_flutter: ^10.9.1
+  freezed_annotation: ^3.1.0
+  get_it: ^8.2.0
+  google_fonts: ^6.3.2
+  cupertino_icons: ^1.0.8
+  freezed: ^3.2.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  build_runner: ^2.6.0
+
+flutter:
+  uses-material-design: true

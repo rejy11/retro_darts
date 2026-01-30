@@ -1,0 +1,1 @@
+class IllegalCheckoutException implements Exception {}
