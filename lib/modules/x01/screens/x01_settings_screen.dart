@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:retro_darts/dialogs/custom_alert_dialog.dart';
-import 'package:retro_darts/models/player.dart';
 import 'package:retro_darts/modules/x01/blocs/settings/x01_settings_bloc.dart';
 import 'package:retro_darts/modules/x01/blocs/settings/x01_settings_events.dart';
 import 'package:retro_darts/modules/x01/blocs/settings/x01_settings_state.dart';
@@ -19,61 +18,61 @@ class X01SettingsScreen extends StatelessWidget {
     return BlocProvider<X01SettingsBloc>(
       create: (context) => X01SettingsBloc(),
       child: BlocBuilder<X01SettingsBloc, X01SettingsState>(
-        builder: (context, state) {
-          return GestureDetector(
-            onTap: () => FocusScope.of(context).requestFocus(FocusNode()),
-            child: Scaffold(
-              appBar: AppBar(title: const Text('SETTINGS'), centerTitle: true),
-              body: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(Spacing.screenPadding),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: PlayerNameWidget(
-                          player: context
-                              .read<X01SettingsBloc>()
-                              .state
-                              .playerOne,
-                          onChanged: (value) =>
-                              context.read<X01SettingsBloc>().add(
-                                X01SettingsPlayerOneNameChanged(name: value),
-                              ),
+        builder: (context, state) => GestureDetector(
+          onTap: () => FocusScope.of(context).requestFocus(FocusNode()),
+          child: Scaffold(
+            appBar: AppBar(title: const Text('SETTINGS'), centerTitle: true),
+            body: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(Spacing.screenPadding),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CustomTextField(
+                      key: ValueKey(state.playerOne.id),
+                      value: state.playerOne.name,
+                      labelText: 'Player name',
+                      onChanged: (value) => context.read<X01SettingsBloc>().add(
+                        X01SettingsPlayerNameChanged(
+                          player: state.playerOne,
+                          name: value,
                         ),
                       ),
-                      const SizedBox(height: Spacing.l),
-                      Expanded(
-                        child: PlayerNameWidget(
-                          player: context
-                              .read<X01SettingsBloc>()
-                              .state
-                              .playerTwo,
-                          onChanged: (value) =>
-                              context.read<X01SettingsBloc>().add(
-                                X01SettingsPlayerTwoNameChanged(name: value),
-                              ),
+                    ),
+                    const SizedBox(height: Spacing.xl),
+                    CustomTextField(
+                      key: ValueKey(state.playerTwo.id),
+                      value: state.playerTwo.name,
+                      labelText: 'Player name',
+                      onChanged: (value) => context.read<X01SettingsBloc>().add(
+                        X01SettingsPlayerNameChanged(
+                          player: state.playerTwo,
+                          name: value,
                         ),
                       ),
-                      const SizedBox(height: Spacing.l),
-                      Text(
-                        'Starting score',
-                        style: Theme.of(context).textTheme.bodyLarge,
+                    ),
+                    const SizedBox(height: Spacing.xxl),
+                    Text(
+                      'Starting score',
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
+                    const SizedBox(height: Spacing.m),
+                    Expanded(
+                      child: _StartingScoresWidget(
+                        startingScore: state.startingScore,
                       ),
-                      const SizedBox(height: Spacing.m),
-                      Expanded(child: const _StartingScoresWidget()),
-                      CustomFilledButton(
-                        onPressed: () => _startButtonTapped(context),
-                        label: 'START',
-                      ),
-                    ],
-                  ),
+                    ),
+                    CustomFilledButton(
+                      onPressed: () => _startButtonTapped(context),
+                      label: 'START',
+                    ),
+                  ],
                 ),
               ),
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }
@@ -98,13 +97,13 @@ class X01SettingsScreen extends StatelessWidget {
   }
 
   void _startButtonTapped(BuildContext context) async {
+    FocusScope.of(context).requestFocus(FocusNode());
     final X01SettingsBloc settingsBloc = context.read<X01SettingsBloc>();
     await showDialog(
       context: context,
       builder: ((context) {
         return createAlertDialog(
           titleText: 'Throwing first',
-          iconData: Icons.person,
           actions: [
             CustomTextButton(
               onPressed: () => Navigator.of(context).pop(),
@@ -115,11 +114,13 @@ class X01SettingsScreen extends StatelessWidget {
             children: [
               Flexible(
                 child: _buildPlayerButton(
-                  playerName: settingsBloc.state.playerOne.name,
+                  playerName: settingsBloc.state.playerOne.name.isNotEmpty
+                      ? settingsBloc.state.playerOne.name
+                      : 'Player one',
                   onPressed: () {
                     settingsBloc.add(
-                      X01SettingsStartingPlayerChanged(
-                        player: settingsBloc.state.playerOne,
+                      X01SettingsStartGame(
+                        throwingPlayer: settingsBloc.state.playerOne,
                       ),
                     );
                     _goToX01Screen(context);
@@ -129,11 +130,13 @@ class X01SettingsScreen extends StatelessWidget {
               const SizedBox(width: 10),
               Flexible(
                 child: _buildPlayerButton(
-                  playerName: settingsBloc.state.playerTwo.name,
+                  playerName: settingsBloc.state.playerTwo.name.isNotEmpty
+                      ? settingsBloc.state.playerTwo.name
+                      : 'Player two',
                   onPressed: () {
                     settingsBloc.add(
-                      X01SettingsStartingPlayerChanged(
-                        player: settingsBloc.state.playerTwo,
+                      X01SettingsStartGame(
+                        throwingPlayer: settingsBloc.state.playerTwo,
                       ),
                     );
                     _goToX01Screen(context);
@@ -149,54 +152,28 @@ class X01SettingsScreen extends StatelessWidget {
 }
 
 class _StartingScoresWidget extends StatelessWidget {
-  const _StartingScoresWidget();
+  const _StartingScoresWidget({required this.startingScore});
+
+  final int startingScore;
 
   @override
   Widget build(BuildContext context) {
     final List<int> startingScores = [301, 501];
-    return BlocSelector<X01SettingsBloc, X01SettingsState, int>(
-      selector: (state) => state.startingScore,
-      builder: (context, startingScore) {
-        return ListView.builder(
-          itemCount: startingScores.length,
-          itemBuilder: (context, index) {
-            return RadioListTile(
-              title: Text(startingScores[index].toString()),
-              value: startingScores[index],
-              groupValue: startingScore,
-              onChanged: (value) {
-                context.read<X01SettingsBloc>().add(
-                  X01SettingsScoreChanged(startingScore: value!),
-                );
-              },
-            );
-          },
+    return RadioGroup<int>(
+      onChanged: (int? value) {
+        context.read<X01SettingsBloc>().add(
+          X01SettingsScoreChanged(startingScore: value!),
         );
       },
-    );
-  }
-}
-
-class PlayerNameWidget extends StatelessWidget {
-  const PlayerNameWidget({
-    super.key,
-    required this.player,
-    required this.onChanged,
-  });
-
-  final Player player;
-  final Function(String p1) onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocSelector<X01SettingsBloc, X01SettingsState, Player>(
-      selector: (X01SettingsState state) =>
-          state.playerOne == player ? state.playerOne : state.playerTwo,
-      builder: (BuildContext context, Player state) => CustomTextField(
-        initialValue: player.name,
-        hintText: 'Player name',
-        labelText: 'Player name',
-        onChanged: onChanged,
+      groupValue: startingScore,
+      child: ListView.builder(
+        itemCount: startingScores.length,
+        itemBuilder: (context, index) {
+          return RadioListTile(
+            title: Text(startingScores[index].toString()),
+            value: startingScores[index],
+          );
+        },
       ),
     );
   }

@@ -6,38 +6,22 @@ import 'package:retro_darts/extensions/iterable_extensions.dart';
 import 'package:retro_darts/main.dart';
 import 'package:retro_darts/models/player.dart';
 import 'package:retro_darts/modules/x01/blocs/game/x01_game_bloc.dart';
-import 'package:retro_darts/modules/x01/blocs/game/x01_game_events.dart';
 import 'package:retro_darts/modules/x01/blocs/game/x01_game_state.dart';
 import 'package:retro_darts/modules/x01/services/x01_state_service.dart';
 import 'package:retro_darts/modules/x01/widgets/player_score.dart';
 import 'package:retro_darts/utils/spacing.dart';
-import 'package:retro_darts/widgets/custom_text_button.dart';
 
-class X01GameScreen extends StatefulWidget {
+class X01GameScreen extends StatelessWidget {
   const X01GameScreen({super.key});
-
-  @override
-  State<X01GameScreen> createState() => _GamePageState();
-}
-
-class _GamePageState extends State<X01GameScreen> {
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     double buttonSpacing = 8;
 
     return BlocProvider<X01GameBloc>(
-      create: (context) => X01GameBloc(getIt<X01StateService>()),
+      create: (_) => X01GameBloc(getIt<X01StateService>()),
       child: BlocConsumer<X01GameBloc, X01GameState>(
+        bloc: context.read(),
         listener: (context, state) {
           Player? winningPlayer;
           if (state.playerOne.remainingScore == 0) {
@@ -53,7 +37,7 @@ class _GamePageState extends State<X01GameScreen> {
           return Scaffold(
             appBar: AppBar(
               title: Text(state.startingScore.toString()),
-              actions: [_buildRestartButton()],
+              actions: [_buildRestartButton(context)],
             ),
             body: SafeArea(
               child: Padding(
@@ -62,24 +46,50 @@ class _GamePageState extends State<X01GameScreen> {
                   children: [
                     Expanded(
                       flex: 4,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: PlayerScore(
-                              player: state.playerOne,
-                              isThrowingPlayer:
-                                  state.throwingPlayer.id == state.playerOne.id,
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: PlayerScore(
-                              player: state.playerTwo,
-                              isThrowingPlayer:
-                                  state.throwingPlayer.id == state.playerTwo.id,
-                            ),
-                          ),
-                        ],
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final double width =
+                              constraints.maxWidth + buttonSpacing;
+                          return Stack(
+                            children: [
+                              Positioned.fill(
+                                right: width / 2,
+                                child: PlayerScore(
+                                  player: state.playerOne,
+                                  isThrowingPlayer:
+                                      state.throwingPlayer.id ==
+                                      state.playerOne.id,
+                                ),
+                              ),
+                              Positioned.fill(
+                                left: width / 2,
+                                child: PlayerScore(
+                                  player: state.playerTwo,
+                                  isThrowingPlayer:
+                                      state.throwingPlayer.id ==
+                                      state.playerTwo.id,
+                                ),
+                              ),
+                              if (state.playerOne.previousScores.isEmpty &&
+                                  state.playerTwo.previousScores.isEmpty)
+                                Positioned(
+                                  left: constraints.maxWidth / 2 - 50,
+                                  top: constraints.maxHeight / 2 + 30,
+                                  right: constraints.maxWidth / 2 - 50,
+                                  bottom: 50,
+                                  child: ElevatedButton(
+                                    onPressed: () => context
+                                        .read<X01GameBloc>()
+                                        .swapStartingPlayer(),
+                                    style: ElevatedButton.styleFrom(
+                                      shape: CircleBorder(),
+                                    ),
+                                    child: Icon(Icons.swap_horiz, size: 32),
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
                       ),
                     ),
                     SizedBox(height: buttonSpacing),
@@ -93,21 +103,23 @@ class _GamePageState extends State<X01GameScreen> {
                               children:
                                   [
                                         _buildActionButton(
+                                          context,
                                           'UNDO',
                                           state.canUndo
                                               ? () => context
                                                     .read<X01GameBloc>()
-                                                    .add(
-                                                      X01UndoPreviousScoreEvent(),
-                                                    )
+                                                    .undoPreviousScore()
                                               : null,
                                         ),
-                                        _buildNewScoreView(state.newScore),
+                                        _buildNewScoreView(
+                                          state.newScore.toString(),
+                                        ),
                                         _buildActionButton(
+                                          context,
                                           'CLEAR',
-                                          () => context.read<X01GameBloc>().add(
-                                            X01NewScoreChangedEvent(score: 0),
-                                          ),
+                                          () => context
+                                              .read<X01GameBloc>()
+                                              .clearNewScore(),
                                         ),
                                       ]
                                       .intersperse(
@@ -122,9 +134,9 @@ class _GamePageState extends State<X01GameScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children:
                                   [
-                                        _buildNumberButton(7),
-                                        _buildNumberButton(8),
-                                        _buildNumberButton(9),
+                                        _buildNumberButton(context, 7),
+                                        _buildNumberButton(context, 8),
+                                        _buildNumberButton(context, 9),
                                       ]
                                       .intersperse(
                                         SizedBox(width: buttonSpacing),
@@ -138,9 +150,9 @@ class _GamePageState extends State<X01GameScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children:
                                   [
-                                        _buildNumberButton(4),
-                                        _buildNumberButton(5),
-                                        _buildNumberButton(6),
+                                        _buildNumberButton(context, 4),
+                                        _buildNumberButton(context, 5),
+                                        _buildNumberButton(context, 6),
                                       ]
                                       .intersperse(
                                         SizedBox(width: buttonSpacing),
@@ -154,9 +166,9 @@ class _GamePageState extends State<X01GameScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children:
                                   [
-                                        _buildNumberButton(1),
-                                        _buildNumberButton(2),
-                                        _buildNumberButton(3),
+                                        _buildNumberButton(context, 1),
+                                        _buildNumberButton(context, 2),
+                                        _buildNumberButton(context, 3),
                                       ]
                                       .intersperse(
                                         SizedBox(width: buttonSpacing),
@@ -171,27 +183,25 @@ class _GamePageState extends State<X01GameScreen> {
                               children:
                                   [
                                         _buildActionButton(
+                                          context,
                                           'CHECK OUT',
                                           state.canCheckout
                                               ? () => context
                                                     .read<X01GameBloc>()
-                                                    .add(
-                                                      X01UpdatePlayerScoreEvent(
-                                                        checkout: true,
-                                                      ),
+                                                    .updatePlayerScore(
+                                                      checkout: true,
                                                     )
                                               : null,
                                         ),
-                                        _buildNumberButton(0),
+                                        _buildNumberButton(context, 0),
                                         _buildActionButton(
-                                          int.parse(state.newScore) > 0
+                                          context,
+                                          state.newScore > 0
                                               ? 'OK'
                                               : 'NO SCORE',
-                                          () => context.read<X01GameBloc>().add(
-                                            X01UpdatePlayerScoreEvent(
-                                              score: int.parse(state.newScore),
-                                            ),
-                                          ),
+                                          () => context
+                                              .read<X01GameBloc>()
+                                              .updatePlayerScore(),
                                         ),
                                       ]
                                       .intersperse(
@@ -213,16 +223,12 @@ class _GamePageState extends State<X01GameScreen> {
     );
   }
 
-  Widget _buildNumberButton(int value) {
+  Widget _buildNumberButton(BuildContext context, int value) {
     return Expanded(
       child: SizedBox(
         height: double.infinity,
         child: ElevatedButton(
-          onPressed: () {
-            context.read<X01GameBloc>().add(
-              X01NewScoreChangedEvent(score: value),
-            );
-          },
+          onPressed: () => context.read<X01GameBloc>().updateNewScore(value),
           style: ElevatedButton.styleFrom(
             shape: const BeveledRectangleBorder(),
           ),
@@ -232,7 +238,11 @@ class _GamePageState extends State<X01GameScreen> {
     );
   }
 
-  Widget _buildActionButton(String actionText, VoidCallback? action) {
+  Widget _buildActionButton(
+    BuildContext context,
+    String actionText,
+    VoidCallback? action,
+  ) {
     return Expanded(
       child: SizedBox(
         height: double.infinity,
@@ -268,26 +278,25 @@ class _GamePageState extends State<X01GameScreen> {
     );
   }
 
-  Widget _buildRestartButton() {
+  Widget _buildRestartButton(BuildContext context) {
     return IconButton(
       onPressed: () {
         showDialog(
           context: context,
-          builder: (context) {
+          builder: (_) {
             return createAlertDialog(
               titleText: 'Restart?',
-              iconData: FontAwesomeIcons.rotate,
               actions: [
-                CustomTextButton(
+                TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  label: 'CANCEL',
+                  child: Text('CANCEL'),
                 ),
-                CustomTextButton(
+                TextButton(
                   onPressed: () {
-                    context.read<X01GameBloc>().add(X01RestartEvent());
+                    context.read<X01GameBloc>().restart();
                     Navigator.of(context).pop();
                   },
-                  label: 'YES',
+                  child: Text('YES'),
                 ),
               ],
             );
@@ -301,22 +310,21 @@ class _GamePageState extends State<X01GameScreen> {
   void _showGameOverDialog(BuildContext context, Player winningPlayer) {
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (_) {
         return createAlertDialog(
           titleText: 'Game Shot',
           content: Text('${winningPlayer.name} wins!'),
-          iconData: Icons.celebration_rounded,
           actions: [
             TextButton(
               onPressed: () {
-                context.read<X01GameBloc>().add(X01UndoPreviousScoreEvent());
+                context.read<X01GameBloc>().undoPreviousScore();
                 Navigator.pop(context);
               },
               child: const Text('UNDO'),
             ),
             TextButton(
               onPressed: () {
-                context.read<X01GameBloc>().add(X01RestartEvent());
+                context.read<X01GameBloc>().restart();
                 Navigator.pop(context);
               },
               child: const Text('RESTART'),

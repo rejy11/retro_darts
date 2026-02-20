@@ -1,23 +1,24 @@
+import 'package:equatable/equatable.dart';
 import 'package:retro_darts/models/player.dart';
 
-class X01GameState {
+class X01GameState extends Equatable {
+  const X01GameState({
+    required this.startingScore,
+    required this.playerOne,
+    required this.playerTwo,
+    required this.throwingPlayer,
+    this.canUndo = false,
+    this.canCheckout = false,
+    this.newScore = 0,
+  });
+
   final int startingScore;
   final Player playerOne;
   final Player playerTwo;
   final Player throwingPlayer;
   final bool canUndo;
   final bool canCheckout;
-  final String newScore;
-
-  X01GameState({
-    required this.startingScore,
-    required this.playerOne,
-    required this.playerTwo,
-    required this.throwingPlayer,
-    required this.canUndo,
-    required this.canCheckout,
-    required this.newScore,
-  });
+  final int newScore;
 
   X01GameState copyWith({
     int? startingScore,
@@ -26,7 +27,7 @@ class X01GameState {
     Player? throwingPlayer,
     bool? canUndo,
     bool? canCheckout,
-    String? newScore,
+    int? newScore,
   }) {
     return X01GameState(
       startingScore: startingScore ?? this.startingScore,
@@ -38,4 +39,15 @@ class X01GameState {
       newScore: newScore ?? this.newScore,
     );
   }
+
+  @override
+  List<Object?> get props => [
+    startingScore,
+    playerOne,
+    playerTwo,
+    throwingPlayer,
+    canUndo,
+    canCheckout,
+    newScore,
+  ];
 }

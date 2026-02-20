@@ -1,9 +1,6 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:equatable/equatable.dart';
 
-part 'player.freezed.dart';
-
-@freezed
-class Player with _$Player {
+class Player with EquatableMixin {
   const Player({
     required this.id,
     required this.name,
@@ -12,15 +9,32 @@ class Player with _$Player {
     this.previousScores = const [],
   });
 
-  @override
   final int id;
-  @override
   final String name;
-  @override
   final int remainingScore;
-  @override
   final String? checkoutRoute;
-  @override
   final List<int> previousScores;
 
+  Player copyWith({
+    int? id,
+    String? name,
+    int? remainingScore,
+    String? checkoutRoute,
+    List<int>? previousScores,
+  }) => Player(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    remainingScore: remainingScore ?? this.remainingScore,
+    checkoutRoute: checkoutRoute ?? this.checkoutRoute,
+    previousScores: previousScores ?? this.previousScores,
+  );
+
+  @override
+  List<Object?> get props => [
+    id,
+    name,
+    remainingScore,
+    checkoutRoute,
+    previousScores,
+  ];
 }

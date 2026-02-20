@@ -17,7 +17,7 @@ class X01StateService {
   late int startingScore;
   late Player throwingPlayer;
   late Player startingPlayer;
-  late int newScore = 0;
+  int newScore = 0;
 
   void startNewGame({
     required List<Player> players,
@@ -28,6 +28,7 @@ class X01StateService {
     this.startingScore = startingScore;
     this.startingPlayer = startingPlayer;
     throwingPlayer = startingPlayer;
+    newScore = 0;
   }
 
   void restart() {
@@ -39,6 +40,7 @@ class X01StateService {
     }
     players = resetPlayersList;
     throwingPlayer = startingPlayer;
+    newScore = 0;
   }
 
   void updatePlayerScore(
@@ -55,25 +57,26 @@ class X01StateService {
       // Valid checkout so set remaining score to 0 and score to deduct
       // will be the players remaining score
       newRemainingScore = 0;
-      score = player.remainingScore;
+      newScore = player.remainingScore;
     } else {
       // Calculate remaining score
-      newRemainingScore = player.remainingScore - score;
+      newRemainingScore = player.remainingScore - newScore;
       // If an invalid score has been thrown, reset the remaining score
       // and score to deduct
       if (newRemainingScore < 0 || newRemainingScore == 1) {
-        newRemainingScore += score;
-        score = 0;
+        newRemainingScore += newScore;
+        newScore = 0;
       }
     }
     // Update player data
     _updatePlayerData(
       player: player,
       remainingScore: newRemainingScore,
-      previousScores: [...player.previousScores, score],
+      previousScores: [...player.previousScores, newScore],
     );
-    // Update throwing player
-    throwingPlayer = players.firstWhere((p) => p != player);
+
+    changeThrowingPlayer();
+    newScore = 0;
   }
 
   void undoPreviousScore() {
@@ -89,6 +92,7 @@ class X01StateService {
       remainingScore: newRemainingScore,
       previousScores: player.previousScores..removeLast(),
     );
+    changeThrowingPlayer();
   }
 
   bool get canCheckout =>
@@ -107,11 +111,14 @@ class X01StateService {
           (p) => p.id == player.id
               ? p.copyWith(
                   remainingScore: remainingScore,
-                  checkoutRoute: checkoutMap[remainingScore],
+                  checkoutRoute: checkoutMap[remainingScore] ?? "",
                   previousScores: previousScores,
                 )
               : p,
         )
         .toList();
   }
+
+  void changeThrowingPlayer() =>
+      throwingPlayer = players.firstWhere((p) => p.id != throwingPlayer.id);
 }

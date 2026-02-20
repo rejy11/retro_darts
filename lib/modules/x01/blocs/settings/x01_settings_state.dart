@@ -11,6 +11,13 @@ class X01SettingsState {
     required this.playerTwo,
   });
 
+  Player getPlayer(Player player) {
+    if (player == playerOne) {
+      return playerOne;
+    }
+    return playerTwo;
+  }
+
   X01SettingsState copyWith({
     int? startingScore,
     Player? playerOne,

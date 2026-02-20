@@ -8,20 +8,15 @@ class X01SettingsScoreChanged extends X01SettingsEvent {
   X01SettingsScoreChanged({required this.startingScore});
 }
 
-class X01SettingsPlayerOneNameChanged extends X01SettingsEvent {
-  final String name;
-
-  X01SettingsPlayerOneNameChanged({required this.name});
-}
-
-class X01SettingsPlayerTwoNameChanged extends X01SettingsEvent {
-  final String name;
-
-  X01SettingsPlayerTwoNameChanged({required this.name});
-}
-
-class X01SettingsStartingPlayerChanged extends X01SettingsEvent {
+class X01SettingsPlayerNameChanged extends X01SettingsEvent {
   final Player player;
+  final String name;
 
-  X01SettingsStartingPlayerChanged({required this.player});
+  X01SettingsPlayerNameChanged({required this.player, required this.name});
+}
+
+class X01SettingsStartGame extends X01SettingsEvent {
+  final Player throwingPlayer;
+
+  X01SettingsStartGame({required this.throwingPlayer});
 }

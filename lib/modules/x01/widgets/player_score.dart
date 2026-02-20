@@ -35,6 +35,7 @@ class PlayerScore extends StatelessWidget {
                   child: Text(
                     player.name,
                     style: const TextStyle(fontSize: 16),
+                    textAlign: TextAlign.center,
                   ),
                 ),
               ),
@@ -44,8 +45,8 @@ class PlayerScore extends StatelessWidget {
                 child: AnimatedNumberText(
                   player.remainingScore,
                   style: const TextStyle(fontSize: 32),
-                  duration: const Duration(milliseconds: 1000),
-                  curve: Curves.easeInOut,
+                  duration: const Duration(milliseconds: 500),
+                  curve: Curves.easeIn,
                 ),
               ),
             ),
