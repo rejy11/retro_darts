@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:retro_darts/main.dart';
 import 'package:retro_darts/models/player.dart';
-import 'package:retro_darts/modules/x01/blocs/settings/x01_settings_state.dart';
+import 'package:retro_darts/modules/x01/settings/x01_settings_state.dart';
 import 'package:retro_darts/modules/x01/services/x01_state_service.dart';
 
 class X01SettingsBloc extends Cubit<X01SettingsState> {

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:retro_darts/dialogs/custom_alert_dialog.dart';
-import 'package:retro_darts/modules/x01/blocs/settings/x01_settings_bloc.dart';
-import 'package:retro_darts/modules/x01/blocs/settings/x01_settings_state.dart';
-import 'package:retro_darts/modules/x01/screens/x01_game_screen.dart';
+import 'package:retro_darts/modules/x01/settings/x01_settings_bloc.dart';
+import 'package:retro_darts/modules/x01/settings/x01_settings_state.dart';
+import 'package:retro_darts/modules/x01/game/x01_game_screen.dart';
 import 'package:retro_darts/utils/spacing.dart';
 import 'package:retro_darts/widgets/custom_filled_button.dart';
 import 'package:retro_darts/widgets/custom_text_button.dart';

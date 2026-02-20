@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:retro_darts/modules/x01/screens/x01_settings_screen.dart';
+import 'package:retro_darts/modules/x01/settings/x01_settings_screen.dart';
 import 'package:retro_darts/utils/spacing.dart';
 import 'package:retro_darts/widgets/custom_filled_button.dart';
 
