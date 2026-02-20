@@ -327,7 +327,7 @@ class X01GameScreen extends StatelessWidget {
                 context.read<X01GameBloc>().restart();
                 Navigator.pop(context);
               },
-              child: const Text('RESTART'),
+              child: const Text('NEW GAME'),
             ),
           ],
         );

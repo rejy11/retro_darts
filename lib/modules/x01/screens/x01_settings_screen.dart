@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:retro_darts/dialogs/custom_alert_dialog.dart';
 import 'package:retro_darts/modules/x01/blocs/settings/x01_settings_bloc.dart';
-import 'package:retro_darts/modules/x01/blocs/settings/x01_settings_events.dart';
 import 'package:retro_darts/modules/x01/blocs/settings/x01_settings_state.dart';
 import 'package:retro_darts/modules/x01/screens/x01_game_screen.dart';
 import 'package:retro_darts/utils/spacing.dart';
@@ -33,24 +32,18 @@ class X01SettingsScreen extends StatelessWidget {
                       key: ValueKey(state.playerOne.id),
                       value: state.playerOne.name,
                       labelText: 'Player name',
-                      onChanged: (value) => context.read<X01SettingsBloc>().add(
-                        X01SettingsPlayerNameChanged(
-                          player: state.playerOne,
-                          name: value,
-                        ),
-                      ),
+                      onChanged: (value) => context
+                          .read<X01SettingsBloc>()
+                          .updatePlayerName(state.playerOne, value),
                     ),
                     const SizedBox(height: Spacing.xl),
                     CustomTextField(
                       key: ValueKey(state.playerTwo.id),
                       value: state.playerTwo.name,
                       labelText: 'Player name',
-                      onChanged: (value) => context.read<X01SettingsBloc>().add(
-                        X01SettingsPlayerNameChanged(
-                          player: state.playerTwo,
-                          name: value,
-                        ),
-                      ),
+                      onChanged: (value) => context
+                          .read<X01SettingsBloc>()
+                          .updatePlayerName(state.playerTwo, value),
                     ),
                     const SizedBox(height: Spacing.xxl),
                     Text(
@@ -118,10 +111,8 @@ class X01SettingsScreen extends StatelessWidget {
                       ? settingsBloc.state.playerOne.name
                       : 'Player one',
                   onPressed: () {
-                    settingsBloc.add(
-                      X01SettingsStartGame(
-                        throwingPlayer: settingsBloc.state.playerOne,
-                      ),
+                    settingsBloc.startNewGame(
+                      startingPlayer: settingsBloc.state.playerOne,
                     );
                     _goToX01Screen(context);
                   },
@@ -134,10 +125,8 @@ class X01SettingsScreen extends StatelessWidget {
                       ? settingsBloc.state.playerTwo.name
                       : 'Player two',
                   onPressed: () {
-                    settingsBloc.add(
-                      X01SettingsStartGame(
-                        throwingPlayer: settingsBloc.state.playerTwo,
-                      ),
+                    settingsBloc.startNewGame(
+                      startingPlayer: settingsBloc.state.playerTwo,
                     );
                     _goToX01Screen(context);
                   },
@@ -161,9 +150,7 @@ class _StartingScoresWidget extends StatelessWidget {
     final List<int> startingScores = [301, 501];
     return RadioGroup<int>(
       onChanged: (int? value) {
-        context.read<X01SettingsBloc>().add(
-          X01SettingsScoreChanged(startingScore: value!),
-        );
+        context.read<X01SettingsBloc>().updateStartingScore(value!);
       },
       groupValue: startingScore,
       child: ListView.builder(

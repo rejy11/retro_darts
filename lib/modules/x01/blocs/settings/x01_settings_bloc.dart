@@ -1,11 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:retro_darts/main.dart';
 import 'package:retro_darts/models/player.dart';
-import 'package:retro_darts/modules/x01/blocs/settings/x01_settings_events.dart';
 import 'package:retro_darts/modules/x01/blocs/settings/x01_settings_state.dart';
 import 'package:retro_darts/modules/x01/services/x01_state_service.dart';
 
-class X01SettingsBloc extends Bloc<X01SettingsEvent, X01SettingsState> {
+class X01SettingsBloc extends Cubit<X01SettingsState> {
   X01SettingsBloc()
     : super(
         X01SettingsState(
@@ -21,36 +20,33 @@ class X01SettingsBloc extends Bloc<X01SettingsEvent, X01SettingsState> {
             remainingScore: 301,
           ),
         ),
-      ) {
-    on<X01SettingsScoreChanged>(
-      (event, emit) => emit(state.copyWith(startingScore: event.startingScore)),
-    );
-    on<X01SettingsPlayerNameChanged>((event, emit) {
-      if (event.player == state.playerOne) {
-        emit(
-          state.copyWith(playerOne: state.playerOne.copyWith(name: event.name)),
-        );
-      }
-      if (event.player == state.playerTwo) {
-        emit(
-          state.copyWith(playerTwo: state.playerTwo.copyWith(name: event.name)),
-        );
-      }
-    });
-    on<X01SettingsStartGame>(
-      (event, emit) =>
-          _startNewGame(emit: emit, startingPlayer: event.throwingPlayer),
-    );
-  }
+      );
 
   final X01StateService service = getIt<X01StateService>();
 
-  void _startNewGame({
-    required Emitter<X01SettingsState> emit,
-    required Player startingPlayer,
-  }) {
+  void updateStartingScore(int startingScore) {
+    emit(
+      state.copyWith(
+        startingScore: startingScore,
+        playerOne: state.playerOne.copyWith(remainingScore: startingScore),
+        playerTwo: state.playerTwo.copyWith(remainingScore: startingScore),
+      ),
+    );
+  }
+
+  void updatePlayerName(Player player, String name) {
+    if (player == state.playerOne) {
+      emit(state.copyWith(playerOne: state.playerOne.copyWith(name: name)));
+    }
+    if (player == state.playerTwo) {
+      emit(state.copyWith(playerTwo: state.playerTwo.copyWith(name: name)));
+    }
+  }
+
+  void startNewGame({required Player startingPlayer}) {
     final String playerOneName = state.playerOne.name;
     final String playerTwoName = state.playerTwo.name;
+    // Set name defaults is user starts game with empty strings for names
     if (playerOneName.isEmpty || playerTwoName.isEmpty) {
       emit(
         state.copyWith(
