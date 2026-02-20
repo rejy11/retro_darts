@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:retro_darts/modules/game_mode/screens/game_mode_screen.dart';
-import 'package:retro_darts/modules/x01/services/x01_state_service.dart';
+import 'package:retro_darts/modules/x01/services/x01_game_service.dart';
 
 final getIt = GetIt.instance;
 
 void main() {
-  getIt.registerSingleton<X01StateService>(X01StateService());
+  getIt.registerSingleton<X01GameService>(X01GameService());
   runApp(MyApp());
 }
 

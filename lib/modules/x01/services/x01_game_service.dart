@@ -2,8 +2,8 @@ import 'package:retro_darts/constants/checkout_map.dart';
 import 'package:retro_darts/models/player.dart';
 import 'package:retro_darts/modules/x01/exceptions/illegal_checkout_exception.dart';
 
-class X01StateService {
-  X01StateService() {
+class X01GameService {
+  X01GameService() {
     players = const [
       Player(id: 1, name: 'Player one', remainingScore: 301),
       Player(id: 2, name: 'Player two', remainingScore: 301),

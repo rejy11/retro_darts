@@ -7,7 +7,7 @@ import 'package:retro_darts/main.dart';
 import 'package:retro_darts/models/player.dart';
 import 'package:retro_darts/modules/x01/game/x01_game_bloc.dart';
 import 'package:retro_darts/modules/x01/game/x01_game_state.dart';
-import 'package:retro_darts/modules/x01/services/x01_state_service.dart';
+import 'package:retro_darts/modules/x01/services/x01_game_service.dart';
 import 'package:retro_darts/modules/x01/widgets/player_score.dart';
 import 'package:retro_darts/utils/spacing.dart';
 
@@ -19,7 +19,7 @@ class X01GameScreen extends StatelessWidget {
     double buttonSpacing = 8;
 
     return BlocProvider<X01GameBloc>(
-      create: (_) => X01GameBloc(getIt<X01StateService>()),
+      create: (_) => X01GameBloc(getIt<X01GameService>()),
       child: BlocConsumer<X01GameBloc, X01GameState>(
         bloc: context.read(),
         listener: (context, state) {

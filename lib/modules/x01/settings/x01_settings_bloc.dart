@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:retro_darts/main.dart';
 import 'package:retro_darts/models/player.dart';
 import 'package:retro_darts/modules/x01/settings/x01_settings_state.dart';
-import 'package:retro_darts/modules/x01/services/x01_state_service.dart';
+import 'package:retro_darts/modules/x01/services/x01_game_service.dart';
 
 class X01SettingsBloc extends Cubit<X01SettingsState> {
   X01SettingsBloc()
@@ -22,7 +22,7 @@ class X01SettingsBloc extends Cubit<X01SettingsState> {
         ),
       );
 
-  final X01StateService service = getIt<X01StateService>();
+  final X01GameService service = getIt<X01GameService>();
 
   void updateStartingScore(int startingScore) {
     emit(

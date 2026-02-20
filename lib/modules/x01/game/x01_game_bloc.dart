@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:retro_darts/constants/illegal_scores.dart';
 import 'package:retro_darts/modules/x01/game/x01_game_state.dart';
-import 'package:retro_darts/modules/x01/services/x01_state_service.dart';
+import 'package:retro_darts/modules/x01/services/x01_game_service.dart';
 
 class X01GameBloc extends Cubit<X01GameState> {
   X01GameBloc(this.stateService)
@@ -17,7 +17,7 @@ class X01GameBloc extends Cubit<X01GameState> {
         ),
       );
 
-  late final X01StateService stateService;
+  late final X01GameService stateService;
 
   void restart() async {
     stateService.restart();
