@@ -16,11 +16,7 @@ class CustomTextButton extends StatelessWidget {
       onPressed: onPressed,
       child: Text(
         label,
-        style: const TextStyle(
-          fontStyle: FontStyle.italic,
-          fontWeight: FontWeight.bold,
-          letterSpacing: 2,
-        ),
+        style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2),
       ),
     );
   }

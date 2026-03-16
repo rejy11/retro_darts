@@ -7,9 +7,13 @@ class X01GameState extends Equatable {
     required this.playerOne,
     required this.playerTwo,
     required this.throwingPlayer,
+    required this.numberOfLegs,
     this.canUndo = false,
     this.canCheckout = false,
     this.newScore = 0,
+
+    this.playerOneLegsWon = 0,
+    this.playerTwoLegsWon = 0,
   });
 
   final int startingScore;
@@ -19,6 +23,30 @@ class X01GameState extends Equatable {
   final bool canUndo;
   final bool canCheckout;
   final int newScore;
+  final int numberOfLegs;
+  final int playerOneLegsWon;
+  final int playerTwoLegsWon;
+
+  Player? getLegWinningPlayer() {
+    if (playerOne.remainingScore == 0) {
+      return playerOne;
+    }
+    if (playerTwo.remainingScore == 0) {
+      return playerTwo;
+    }
+    return null;
+  }
+
+  Player? getMatchWinningPlayer() {
+    if (playerOneLegsWon + playerTwoLegsWon == numberOfLegs) {
+      if (playerOneLegsWon > playerTwoLegsWon) {
+        return playerOne;
+      } else {
+        return playerTwo;
+      }
+    }
+    return null;
+  }
 
   X01GameState copyWith({
     int? startingScore,
@@ -28,6 +56,9 @@ class X01GameState extends Equatable {
     bool? canUndo,
     bool? canCheckout,
     int? newScore,
+    int? playerOneLegsWon,
+    int? playerTwoLegsWon,
+    int? numberOfLegs,
   }) {
     return X01GameState(
       startingScore: startingScore ?? this.startingScore,
@@ -37,6 +68,9 @@ class X01GameState extends Equatable {
       canUndo: canUndo ?? this.canUndo,
       canCheckout: canCheckout ?? this.canCheckout,
       newScore: newScore ?? this.newScore,
+      playerOneLegsWon: playerOneLegsWon ?? this.playerOneLegsWon,
+      playerTwoLegsWon: playerTwoLegsWon ?? this.playerTwoLegsWon,
+      numberOfLegs: numberOfLegs ?? this.numberOfLegs,
     );
   }
 
@@ -49,5 +83,8 @@ class X01GameState extends Equatable {
     canUndo,
     canCheckout,
     newScore,
+    playerOneLegsWon,
+    playerTwoLegsWon,
+    numberOfLegs,
   ];
 }

@@ -3,6 +3,7 @@ import 'package:retro_darts/main.dart';
 import 'package:retro_darts/models/player.dart';
 import 'package:retro_darts/modules/x01/settings/x01_settings_state.dart';
 import 'package:retro_darts/modules/x01/services/x01_game_service.dart';
+import 'package:retro_darts/utils/game_constants.dart';
 
 class X01SettingsBloc extends Cubit<X01SettingsState> {
   X01SettingsBloc()
@@ -19,6 +20,7 @@ class X01SettingsBloc extends Cubit<X01SettingsState> {
             name: 'Player two',
             remainingScore: 301,
           ),
+          numberOfLegs: 1,
         ),
       );
 
@@ -43,6 +45,16 @@ class X01SettingsBloc extends Cubit<X01SettingsState> {
     }
   }
 
+  void increaseNumberOfLegs() {
+    if (state.numberOfLegs == maxNumberOfLegs) return;
+    emit(state.copyWith(numberOfLegs: state.numberOfLegs + 2));
+  }
+
+  void decreaseNumberOfLegs() {
+    if (state.numberOfLegs == 1) return;
+    emit(state.copyWith(numberOfLegs: state.numberOfLegs - 2));
+  }
+
   void startNewGame({required Player startingPlayer}) {
     final String playerOneName = state.playerOne.name;
     final String playerTwoName = state.playerTwo.name;
@@ -63,6 +75,7 @@ class X01SettingsBloc extends Cubit<X01SettingsState> {
       players: [state.playerOne, state.playerTwo],
       startingScore: state.startingScore,
       startingPlayer: startingPlayer,
+      numberOfLegs: state.numberOfLegs,
     );
   }
 }

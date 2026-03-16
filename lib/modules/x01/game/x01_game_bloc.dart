@@ -14,6 +14,9 @@ class X01GameBloc extends Cubit<X01GameState> {
           canUndo: stateService.canUndo,
           canCheckout: stateService.canCheckout,
           newScore: stateService.newScore,
+          playerOneLegsWon: stateService.playerOneLegsWon,
+          playerTwoLegsWon: stateService.playerTwoLegsWon,
+          numberOfLegs: stateService.numberOfLegs,
         ),
       );
 
@@ -64,5 +67,8 @@ class X01GameBloc extends Cubit<X01GameState> {
     canUndo: stateService.canUndo,
     canCheckout: stateService.canCheckout,
     newScore: stateService.newScore,
+    numberOfLegs: stateService.numberOfLegs,
+    playerOneLegsWon: stateService.playerOneLegsWon,
+    playerTwoLegsWon: stateService.playerTwoLegsWon,
   );
 }

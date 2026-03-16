@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:retro_darts/modules/x01/settings/x01_settings_screen.dart';
+import 'package:go_router/go_router.dart';
+import 'package:retro_darts/extensions/iterable_extensions.dart';
 import 'package:retro_darts/utils/spacing.dart';
-import 'package:retro_darts/widgets/custom_filled_button.dart';
+import 'package:retro_darts/widgets/primary_button.dart';
 
 class GameModeScreen extends StatelessWidget {
   const GameModeScreen({super.key});
@@ -14,18 +15,13 @@ class GameModeScreen extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(Spacing.screenPadding),
           child: Column(
-            children: [
-              CustomFilledButton(
-                label: 'X01',
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => const X01SettingsScreen(),
-                    ),
-                  );
-                },
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: <Widget>[
+              PrimaryButton(
+                child: Text('X01'),
+                onPressed: () => context.goNamed('x01_settings'),
               ),
-            ],
+            ].intersperse(const SizedBox(height: Spacing.xl)).toList(),
           ),
         ),
       ),

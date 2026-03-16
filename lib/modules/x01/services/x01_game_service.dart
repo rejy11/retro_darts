@@ -11,24 +11,32 @@ class X01GameService {
     startingScore = 301;
     throwingPlayer = players[0];
     startingPlayer = players[0];
+    numberOfLegs = 1;
   }
 
   late List<Player> players;
   late int startingScore;
-  late Player throwingPlayer;
   late Player startingPlayer;
+  late Player throwingPlayer;
+  late int numberOfLegs;
   int newScore = 0;
+  int playerOneLegsWon = 0;
+  int playerTwoLegsWon = 0;
 
   void startNewGame({
     required List<Player> players,
     required int startingScore,
     required Player startingPlayer,
+    int numberOfLegs = 1,
   }) {
     this.players = players;
     this.startingScore = startingScore;
     this.startingPlayer = startingPlayer;
     throwingPlayer = startingPlayer;
     newScore = 0;
+    this.numberOfLegs = numberOfLegs;
+    playerOneLegsWon = 0;
+    playerTwoLegsWon = 0;
   }
 
   void restart() {
@@ -75,7 +83,11 @@ class X01GameService {
       previousScores: [...player.previousScores, newScore],
     );
 
-    changeThrowingPlayer();
+    if (newRemainingScore == 0) {
+      _recordLegWin(player);
+    } else {
+      changeThrowingPlayer();
+    }
     newScore = 0;
   }
 
@@ -99,7 +111,11 @@ class X01GameService {
       checkoutMap.containsKey(throwingPlayer.remainingScore);
 
   bool get canUndo =>
-      players.firstWhere((p) => p != throwingPlayer).previousScores.isNotEmpty;
+      players
+          .firstWhere((p) => p != throwingPlayer)
+          .previousScores
+          .isNotEmpty ||
+      (playerOneLegsWon + playerTwoLegsWon > 0);
 
   void _updatePlayerData({
     required Player player,
@@ -121,4 +137,26 @@ class X01GameService {
 
   void changeThrowingPlayer() =>
       throwingPlayer = players.firstWhere((p) => p.id != throwingPlayer.id);
+
+  void _recordLegWin(Player player) {
+    if (player.id == players[0].id) {
+      playerOneLegsWon++;
+    } else {
+      playerTwoLegsWon++;
+    }
+    // If the match is not over, swap the starting player and reset the score
+    if (playerOneLegsWon + playerTwoLegsWon != numberOfLegs) {
+      startingPlayer = players.firstWhere((p) => p.id != startingPlayer.id);
+      if (startingPlayer.id != throwingPlayer.id) {
+        changeThrowingPlayer();
+      }
+      for (var player in players) {
+        _updatePlayerData(
+          player: player,
+          remainingScore: startingScore,
+          previousScores: [],
+        );
+      }
+    }
+  }
 }
