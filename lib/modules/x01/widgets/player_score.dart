@@ -1,25 +1,17 @@
 import 'package:animated_text_lerp/animated_text_lerp.dart';
-
 import 'package:flutter/material.dart';
-import 'package:retro_darts/models/player.dart';
+import 'package:retro_darts/modules/x01/game/x01_game_state.dart';
 import 'package:retro_darts/widgets/pixel_border.dart';
 
 class PlayerScore extends StatelessWidget {
-  const PlayerScore({
-    super.key,
-    required this.player,
-    required this.isThrowingPlayer,
-    required this.numberOfLegsWon,
-  });
+  const PlayerScore({super.key, required this.state});
 
-  final Player player;
-  final bool isThrowingPlayer;
-  final int numberOfLegsWon;
+  final X01GamePlayerState state;
 
   @override
   Widget build(BuildContext context) {
     return Opacity(
-      opacity: isThrowingPlayer ? 1 : 0.6,
+      opacity: state.isThrowing ? 1 : 0.6,
       child: Card(
         // Explicitly set margin otherwise a default of 4 is applied:
         margin: const EdgeInsets.all(0),
@@ -38,7 +30,7 @@ class PlayerScore extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 20),
                     child: Text(
-                      player.name,
+                      state.player.name,
                       style: const TextStyle(fontSize: 16),
                       textAlign: TextAlign.center,
                     ),
@@ -48,7 +40,7 @@ class PlayerScore extends StatelessWidget {
               Positioned(
                 child: Center(
                   child: AnimatedNumberText(
-                    player.remainingScore,
+                    state.remainingScore,
                     style: const TextStyle(fontSize: 32),
                     duration: const Duration(milliseconds: 500),
                     curve: Curves.easeIn,
@@ -59,17 +51,17 @@ class PlayerScore extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.bottomCenter,
                   child: Text(
-                    'Legs won: ${numberOfLegsWon.toString()}',
+                    'Legs won: ${state.legsWon.toString()}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
               ),
-              player.checkoutRoute != null
+              state.checkoutRoute != null
                   ? Positioned(
                       child: Center(
                         child: Padding(
                           padding: const EdgeInsets.only(top: 100),
-                          child: Text(player.checkoutRoute.toString()),
+                          child: Text(state.checkoutRoute.toString()),
                         ),
                       ),
                     )

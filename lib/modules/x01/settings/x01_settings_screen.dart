@@ -9,7 +9,6 @@ import 'package:retro_darts/utils/spacing.dart';
 import 'package:retro_darts/widgets/custom_text_button.dart';
 import 'package:retro_darts/widgets/custom_text_field.dart';
 import 'package:retro_darts/widgets/primary_button.dart';
-import 'package:retro_darts/widgets/retro_arcade_button.dart';
 
 class X01SettingsScreen extends StatelessWidget {
   const X01SettingsScreen({super.key});
@@ -30,29 +29,20 @@ class X01SettingsScreen extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: Spacing.xl,
                     children: [
-                      CustomTextField(
-                        key: ValueKey(state.playerOne.id),
-                        value: state.playerOne.name,
-                        labelText: 'Player name',
-                        onChanged: (value) => context
-                            .read<X01SettingsBloc>()
-                            .updatePlayerName(state.playerOne, value),
+                      ...state.players.map<Widget>(
+                        (p) => CustomTextField(
+                          value: p.name,
+                          labelText: 'Player name',
+                          onChanged: (value) => context
+                              .read<X01SettingsBloc>()
+                              .updatePlayerName(p, value),
+                        ),
                       ),
-                      const SizedBox(height: Spacing.xl),
-                      CustomTextField(
-                        key: ValueKey(state.playerTwo.id),
-                        value: state.playerTwo.name,
-                        labelText: 'Player name',
-                        onChanged: (value) => context
-                            .read<X01SettingsBloc>()
-                            .updatePlayerName(state.playerTwo, value),
-                      ),
-                      const SizedBox(height: Spacing.xxl),
+                      //.intersperse(SizedBox(height: Spacing.xl)),
                       _StartingScoresWidget(bloc: context.read()),
-                      const SizedBox(height: Spacing.xxl),
                       _NumberOfLegsWidget(bloc: context.read()),
-                      const SizedBox(height: Spacing.xxl),
                       PrimaryButton(
                         onPressed: () => _startButtonTapped(context),
                         child: Text('START'),
@@ -82,21 +72,21 @@ class X01SettingsScreen extends StatelessWidget {
             children: [
               Flexible(
                 child: _buildPlayerButton(
-                  playerName: settingsBloc.state.playerOne.name.isNotEmpty
-                      ? settingsBloc.state.playerOne.name
-                      : 'Player one',
+                  playerName: settingsBloc.state.players[0].name.isNotEmpty
+                      ? settingsBloc.state.players[0].name
+                      : 'Player 1',
                   onPressed: () =>
-                      context.pop<Player>(settingsBloc.state.playerOne),
+                      context.pop<Player>(settingsBloc.state.players[0]),
                 ),
               ),
               const SizedBox(width: 10),
               Flexible(
                 child: _buildPlayerButton(
-                  playerName: settingsBloc.state.playerTwo.name.isNotEmpty
-                      ? settingsBloc.state.playerTwo.name
-                      : 'Player two',
+                  playerName: settingsBloc.state.players[1].name.isNotEmpty
+                      ? settingsBloc.state.players[1].name
+                      : 'Player 2',
                   onPressed: () =>
-                      context.pop<Player>(settingsBloc.state.playerTwo),
+                      context.pop<Player>(settingsBloc.state.players[1]),
                 ),
               ),
             ],
@@ -186,7 +176,7 @@ class _NumberOfLegsWidget extends StatelessWidget {
             _buildButton('-', bloc.decreaseNumberOfLegs),
             const SizedBox(width: Spacing.l),
             Text(
-              '${bloc.state.numberOfLegs} leg${bloc.state.numberOfLegs > 1 ? 's' : ''}',
+              '${bloc.state.legsToWin} leg${bloc.state.legsToWin > 1 ? 's' : ''}',
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(width: Spacing.l),

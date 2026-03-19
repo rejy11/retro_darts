@@ -2,28 +2,24 @@ import 'package:retro_darts/models/player.dart';
 
 class X01SettingsState {
   X01SettingsState({
+    required this.players,
     required this.startingScore,
-    required this.playerOne,
-    required this.playerTwo,
-    required this.numberOfLegs,
+    required this.legsToWin,
   });
 
+  final List<Player> players;
   final int startingScore;
-  final Player playerOne;
-  final Player playerTwo;
-  final int numberOfLegs;
+  final int legsToWin;
 
   X01SettingsState copyWith({
+    List<Player>? players,
     int? startingScore,
-    Player? playerOne,
-    Player? playerTwo,
-    int? numberOfLegs,
+    int? legsToWin,
   }) {
     return X01SettingsState(
+      players: players ?? this.players,
       startingScore: startingScore ?? this.startingScore,
-      playerOne: playerOne ?? this.playerOne,
-      playerTwo: playerTwo ?? this.playerTwo,
-      numberOfLegs: numberOfLegs ?? this.numberOfLegs,
+      legsToWin: legsToWin ?? this.legsToWin,
     );
   }
 }

@@ -12,7 +12,6 @@ import 'package:retro_darts/modules/x01/services/x01_game_service.dart';
 import 'package:retro_darts/modules/x01/widgets/player_score.dart';
 import 'package:retro_darts/utils/spacing.dart';
 import 'package:retro_darts/widgets/primary_button.dart';
-import 'package:retro_darts/widgets/retro_arcade_button.dart';
 
 class X01GameScreen extends StatelessWidget {
   const X01GameScreen({super.key});
@@ -26,22 +25,13 @@ class X01GameScreen extends StatelessWidget {
       child: BlocConsumer<X01GameBloc, X01GameState>(
         bloc: context.read(),
         listener: (context, state) {
-          Player? legWinningPlayer = state.getLegWinningPlayer();
-          if (legWinningPlayer != null) {
-            Player? matchWinningPlayer = state.getMatchWinningPlayer();
-            if (matchWinningPlayer != null) {
-              _showMatchWinningDialog(context, matchWinningPlayer);
-            } else {
-              _showLegFinishedDialog(context, legWinningPlayer);
-            }
+          if (state.winningPlayer != null) {
+            _showMatchWinningDialog(context, state.winningPlayer!);
           }
         },
         builder: (context, state) {
           return Scaffold(
-            appBar: AppBar(
-              title: Text(state.startingScore.toString()),
-              actions: [_RestartButton(context: context)],
-            ),
+            appBar: AppBar(actions: [_RestartButton(context: context)]),
             body: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.all(Spacing.screenPadding),
@@ -50,7 +40,7 @@ class X01GameScreen extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          'Best of: ${state.numberOfLegs} leg${state.numberOfLegs > 1 ? 's' : ''}',
+                          'Best of: ${state.legsToWin} leg${state.legsToWin > 1 ? 's' : ''}',
                         ),
                       ],
                     ),
@@ -59,7 +49,7 @@ class X01GameScreen extends StatelessWidget {
                       flex: 4,
                       child: _PlayerScoreCards(
                         buttonSpacing: buttonSpacing,
-                        state: state,
+                        state: state.players,
                       ),
                     ),
                     SizedBox(height: buttonSpacing),
@@ -147,48 +137,19 @@ class X01GameScreen extends StatelessWidget {
                 context: context,
                 actionText: 'CHECK OUT',
                 action: state.canCheckout
-                    ? () => context.read<X01GameBloc>().updatePlayerScore(
-                        checkout: true,
-                      )
+                    ? () => context.read<X01GameBloc>().checkout()
                     : null,
               ),
               _NumberButton(context: context, value: 0),
               _ActionButton(
                 context: context,
                 actionText: state.newScore > 0 ? 'OK' : 'NO SCORE',
-                action: () => context.read<X01GameBloc>().updatePlayerScore(),
+                action: () => context.read<X01GameBloc>().submitScore(),
               ),
             ].intersperse(SizedBox(width: buttonSpacing)).toList(),
           ),
         ),
       ],
-    );
-  }
-
-  void _showLegFinishedDialog(BuildContext context, Player legWinningPlayer) {
-    showDialog(
-      context: context,
-      builder: (_) {
-        return createAlertDialog(
-          titleText: 'Game Shot',
-          content: Text('${legWinningPlayer.name} wins!'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                context.read<X01GameBloc>().undoPreviousScore();
-                context.pop();
-              },
-              child: const Text('UNDO'),
-            ),
-            TextButton(
-              onPressed: () {
-                context.pop();
-              },
-              child: const Text('OK'),
-            ),
-          ],
-        );
-      },
     );
   }
 
@@ -211,7 +172,9 @@ class X01GameScreen extends StatelessWidget {
           ),
           TextButton(
             onPressed: () {
-              context.pop();
+              Navigator.of(
+                context,
+              ).popUntil(ModalRoute.withName('x01_settings'));
             },
             child: const Text('OK'),
           ),
@@ -225,7 +188,7 @@ class _PlayerScoreCards extends StatelessWidget {
   const _PlayerScoreCards({required this.buttonSpacing, required this.state});
 
   final double buttonSpacing;
-  final X01GameState state;
+  final List<X01GamePlayerState> state;
 
   @override
   Widget build(BuildContext context) {
@@ -236,33 +199,12 @@ class _PlayerScoreCards extends StatelessWidget {
           children: [
             Positioned.fill(
               right: width / 2,
-              child: PlayerScore(
-                player: state.playerOne,
-                isThrowingPlayer: state.throwingPlayer.id == state.playerOne.id,
-                numberOfLegsWon: state.playerOneLegsWon,
-              ),
+              child: PlayerScore(state: state[0]),
             ),
             Positioned.fill(
               left: width / 2,
-              child: PlayerScore(
-                player: state.playerTwo,
-                isThrowingPlayer: state.throwingPlayer.id == state.playerTwo.id,
-                numberOfLegsWon: state.playerTwoLegsWon,
-              ),
+              child: PlayerScore(state: state[1]),
             ),
-            if (state.playerOne.previousScores.isEmpty &&
-                state.playerTwo.previousScores.isEmpty)
-              Positioned(
-                left: constraints.maxWidth / 2 - 50,
-                top: constraints.maxHeight / 2 + 30,
-                right: constraints.maxWidth / 2 - 50,
-                bottom: 50,
-                child: PrimaryButton(
-                  onPressed: () =>
-                      context.read<X01GameBloc>().swapStartingPlayer(),
-                  child: Icon(Icons.swap_horiz, size: 32),
-                ),
-              ),
           ],
         );
       },
@@ -291,7 +233,7 @@ class _RestartButton extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: () {
-                    context.read<X01GameBloc>().restart();
+                    context.read<X01GameBloc>().restartMatch();
                     Navigator.of(context).pop();
                   },
                   child: Text('YES'),

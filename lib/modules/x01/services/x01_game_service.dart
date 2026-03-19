@@ -1,162 +1,119 @@
 import 'package:retro_darts/constants/checkout_map.dart';
 import 'package:retro_darts/models/player.dart';
-import 'package:retro_darts/modules/x01/exceptions/illegal_checkout_exception.dart';
+import 'package:retro_darts/modules/x01/models/x01_leg.dart';
+import 'package:retro_darts/modules/x01/models/x01_match.dart';
+import 'package:retro_darts/modules/x01/models/x01_settings.dart';
+import 'package:retro_darts/modules/x01/models/x01_turn.dart';
 
 class X01GameService {
-  X01GameService() {
-    players = const [
-      Player(id: 1, name: 'Player one', remainingScore: 301),
-      Player(id: 2, name: 'Player two', remainingScore: 301),
-    ];
-    startingScore = 301;
-    throwingPlayer = players[0];
-    startingPlayer = players[0];
-    numberOfLegs = 1;
-  }
+  late X01Match match;
 
-  late List<Player> players;
-  late int startingScore;
-  late Player startingPlayer;
-  late Player throwingPlayer;
-  late int numberOfLegs;
-  int newScore = 0;
-  int playerOneLegsWon = 0;
-  int playerTwoLegsWon = 0;
-
-  void startNewGame({
-    required List<Player> players,
-    required int startingScore,
-    required Player startingPlayer,
-    int numberOfLegs = 1,
-  }) {
-    this.players = players;
-    this.startingScore = startingScore;
-    this.startingPlayer = startingPlayer;
-    throwingPlayer = startingPlayer;
-    newScore = 0;
-    this.numberOfLegs = numberOfLegs;
-    playerOneLegsWon = 0;
-    playerTwoLegsWon = 0;
-  }
-
-  void restart() {
-    List<Player> resetPlayersList = [];
-    for (var player in players) {
-      resetPlayersList.add(
-        Player(id: player.id, name: player.name, remainingScore: startingScore),
-      );
-    }
-    players = resetPlayersList;
-    throwingPlayer = startingPlayer;
-    newScore = 0;
-  }
-
-  void updatePlayerScore(
-    Player player, {
-    int score = 0,
-    bool checkout = false,
-  }) {
-    int newRemainingScore = 0;
-
-    if (checkout) {
-      if (!checkoutMap.containsKey(player.remainingScore)) {
-        throw IllegalCheckoutException();
-      }
-      // Valid checkout so set remaining score to 0 and score to deduct
-      // will be the players remaining score
-      newRemainingScore = 0;
-      newScore = player.remainingScore;
-    } else {
-      // Calculate remaining score
-      newRemainingScore = player.remainingScore - newScore;
-      // If an invalid score has been thrown, reset the remaining score
-      // and score to deduct
-      if (newRemainingScore < 0 || newRemainingScore == 1) {
-        newRemainingScore += newScore;
-        newScore = 0;
-      }
-    }
-    // Update player data
-    _updatePlayerData(
-      player: player,
-      remainingScore: newRemainingScore,
-      previousScores: [...player.previousScores, newScore],
-    );
-
-    if (newRemainingScore == 0) {
-      _recordLegWin(player);
-    } else {
-      changeThrowingPlayer();
-    }
-    newScore = 0;
-  }
-
-  void undoPreviousScore() {
-    final player = players.firstWhere(
-      (player) => player.id != throwingPlayer.id,
-    );
-
-    final previousScore = player.previousScores.last;
-    final newRemainingScore = player.remainingScore + previousScore;
-
-    _updatePlayerData(
-      player: player,
-      remainingScore: newRemainingScore,
-      previousScores: player.previousScores..removeLast(),
-    );
-    changeThrowingPlayer();
-  }
+  X01Leg get currentLeg => match.legs.last;
 
   bool get canCheckout =>
-      checkoutMap.containsKey(throwingPlayer.remainingScore);
+      checkoutMap.containsKey(remainingScoreForPlayer(player: throwingPlayer));
 
-  bool get canUndo =>
-      players
-          .firstWhere((p) => p != throwingPlayer)
-          .previousScores
-          .isNotEmpty ||
-      (playerOneLegsWon + playerTwoLegsWon > 0);
+  bool get canUndo => currentLeg.turns.isNotEmpty || match.legs.length > 1;
 
-  void _updatePlayerData({
-    required Player player,
-    required int remainingScore,
-    required List<int> previousScores,
-  }) {
-    players = players
-        .map(
-          (p) => p.id == player.id
-              ? p.copyWith(
-                  remainingScore: remainingScore,
-                  checkoutRoute: checkoutMap[remainingScore] ?? "",
-                  previousScores: previousScores,
-                )
-              : p,
-        )
-        .toList();
+  void startNewGame({required X01Settings settings}) {
+    match = X01Match(
+      players: settings.players,
+      settings: settings,
+      legs: [X01Leg(startingPlayer: settings.startingPlayer)],
+    );
   }
 
-  void changeThrowingPlayer() =>
-      throwingPlayer = players.firstWhere((p) => p.id != throwingPlayer.id);
-
-  void _recordLegWin(Player player) {
-    if (player.id == players[0].id) {
-      playerOneLegsWon++;
-    } else {
-      playerTwoLegsWon++;
-    }
-    // If the match is not over, swap the starting player and reset the score
-    if (playerOneLegsWon + playerTwoLegsWon != numberOfLegs) {
-      startingPlayer = players.firstWhere((p) => p.id != startingPlayer.id);
-      if (startingPlayer.id != throwingPlayer.id) {
-        changeThrowingPlayer();
+  int remainingScoreForPlayer({required Player player}) {
+    int total = 0;
+    for (final turn in currentLeg.turns) {
+      if (turn.player == player) {
+        total += turn.score;
       }
-      for (var player in players) {
-        _updatePlayerData(
-          player: player,
-          remainingScore: startingScore,
-          previousScores: [],
+    }
+    return match.settings.startingScore - total;
+  }
+
+  int legsWonForPlayer({required Player player}) {
+    if (match.legs.isEmpty) return 0;
+    return match.legs.where((p) => p.winningPlayer == player).length;
+  }
+
+  Player get throwingPlayer {
+    if (currentLeg.turns.isEmpty) {
+      // If leg hasn't started, return starting player
+      return currentLeg.startingPlayer;
+    }
+    // If leg has started get the next player in order to throw
+    return _getNextThrowingPlayer(currentLeg.turns.last.player);
+  }
+
+  void submitScore(int score) {
+    final newRemaining =
+        remainingScoreForPlayer(player: throwingPlayer) - score;
+    if (newRemaining < 0 || newRemaining == 1) {
+      // bust
+      currentLeg.turns.add(X01Turn(player: throwingPlayer, score: 0));
+      return;
+    }
+    final newTurns = [
+      ...currentLeg.turns,
+      X01Turn(player: throwingPlayer, score: score),
+    ];
+    match.legs[match.legs.length - 1] = X01Leg(
+      startingPlayer: currentLeg.startingPlayer,
+      turns: newTurns,
+      winningPlayer: newRemaining == 0 ? throwingPlayer : null,
+    );
+    // Check if match is finished
+    if (match.legs.last.isFinished) {
+      for (var player in match.players) {
+        int legsWon = match.legs.where((p) => p.winningPlayer == player).length;
+        // If the player has won enough legs to win the match set them as the winning player
+        if (match.settings.legsToWin == legsWon) {
+          // Match finished
+          match = match.copyWith(winningPlayer: throwingPlayer);
+        }
+      }
+      // Leg finished but match not finished, add new leg with next starting player
+      if (match.winningPlayer == null) {
+        match.legs.add(
+          X01Leg(
+            startingPlayer: _getNextThrowingPlayer(
+              match.legs.last.startingPlayer,
+            ),
+          ),
         );
       }
     }
+  }
+
+  void undo() {
+    // If there are existing turns in the current leg remove the last turn
+    if (currentLeg.turns.isNotEmpty) {
+      currentLeg.turns.removeLast();
+      return;
+    }
+    // Undo the last turn of the last leg
+    if (match.legs.isNotEmpty) {
+      match.legs.removeLast();
+      currentLeg.turns.removeLast();
+      // Re-initialise leg with no winning player
+      match.legs[match.legs.length - 1] = X01Leg(
+        startingPlayer: currentLeg.startingPlayer,
+        turns: currentLeg.turns,
+      );
+    }
+  }
+
+  void restartMatch() {
+    match = match.copyWith(
+      legs: [X01Leg(startingPlayer: match.settings.startingPlayer)],
+    );
+  }
+
+  Player _getNextThrowingPlayer(Player player) {
+    final lastIndex = match.players.indexWhere((p) => p == player);
+    final nextIndex = (lastIndex + 1) % match.players.length;
+    return match.players[nextIndex];
   }
 }
