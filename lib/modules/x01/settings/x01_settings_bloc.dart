@@ -4,47 +4,64 @@ import 'package:retro_darts/models/player.dart';
 import 'package:retro_darts/modules/x01/models/x01_settings.dart';
 import 'package:retro_darts/modules/x01/settings/x01_settings_state.dart';
 import 'package:retro_darts/modules/x01/services/x01_game_service.dart';
-import 'package:retro_darts/utils/game_constants.dart';
+import 'package:retro_darts/modules/x01/game_constants.dart';
 
 class X01SettingsBloc extends Cubit<X01SettingsState> {
-  X01SettingsBloc()
-    : super(
-        X01SettingsState(
-          players: const [
-            Player(id: 1, name: 'Player 1'),
-            Player(id: 2, name: 'Player 2'),
-          ],
-          startingScore: 301,
-          legsToWin: 1,
-        ),
-      );
+  X01SettingsBloc(super.state);
 
   final X01GameService service = getIt<X01GameService>();
+
+  bool canRemovePlayer(Player player) {
+    if (state.players.length == 2) return false;
+    return state.players.last == player;
+  }
+
+  bool get canAddPlayer => state.players.length != 4;
 
   void updateStartingScore(int startingScore) {
     emit(state.copyWith(startingScore: startingScore));
   }
 
   void updatePlayerName(Player player, String name) {
-    Player? playerToUpdate = state.players
-        .firstWhere((p) => p == player)
-        .copyWith(name: name);
-    state.players[state.players.indexWhere((p) => p == player)] =
-        playerToUpdate;
-    emit(state);
+    final updatedPlayers = state.players
+        .map((p) => p == player ? p.copyWith(name: name) : p)
+        .toList();
+    emit(state.copyWith(players: updatedPlayers));
   }
 
   void increaseNumberOfLegs() {
     if (state.legsToWin == maxNumberOfLegs) return;
-    emit(state.copyWith(legsToWin: state.legsToWin + 2));
+    emit(state.copyWith(legsToWin: state.legsToWin + 1));
   }
 
   void decreaseNumberOfLegs() {
     if (state.legsToWin == 1) return;
-    emit(state.copyWith(legsToWin: state.legsToWin - 2));
+    emit(state.copyWith(legsToWin: state.legsToWin - 1));
   }
 
-  void startNewGame({required Player startingPlayer}) {
+  void updateStartingPlayer(Player player) {
+    emit(state.copyWith(startingPlayer: player));
+  }
+
+  void addPlayer() {
+    if (state.players.length == 4) return;
+    final newPlayerId = state.players.length + 1;
+    final newPlayer = Player(id: newPlayerId, name: 'Player $newPlayerId');
+    emit(state.copyWith(players: [...state.players, newPlayer]));
+  }
+
+  void removePlayer() {
+    if (state.players.length == 2) return;
+    emit(
+      state.copyWith(
+        players: state.players
+            .where((p) => p.id != state.players.last.id)
+            .toList(),
+      ),
+    );
+  }
+
+  void startNewGame() {
     final anyPlayerNameEmpty = state.players.any(
       (player) => player.name.isEmpty,
     );
@@ -63,7 +80,7 @@ class X01SettingsBloc extends Cubit<X01SettingsState> {
         players: state.players,
         startingScore: state.startingScore,
         legsToWin: state.legsToWin,
-        startingPlayer: startingPlayer,
+        startingPlayer: state.startingPlayer,
       ),
     );
   }

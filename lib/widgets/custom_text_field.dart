@@ -31,27 +31,17 @@ class _CustomTextFieldState extends State<CustomTextField> {
   Widget build(BuildContext context) {
     controller.value = TextEditingValue(text: widget.value ?? '');
     return TextField(
+      style: const TextStyle(fontSize: 14),
       key: widget.key,
       controller: controller,
       maxLength: 12,
       decoration: InputDecoration(
-        labelText: widget.labelText,
-        border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
+        counterText: '',
         hintText: widget.hintText,
-        suffix: Opacity(
-          opacity: 0.7,
-          child: IconButton(
-            onPressed: () {
-              controller.clear();
-              if (widget.onChanged != null) {
-                widget.onChanged!('');
-              }
-            },
-            icon: Text('X'),
-          ),
-        ),
+        border: InputBorder.none,
       ),
       onChanged: widget.onChanged,
+      onTapOutside: (_) => FocusScope.of(context).requestFocus(FocusNode()),
     );
   }
 }

@@ -76,6 +76,6 @@ class X01GameBloc extends Cubit<X01GameState> {
     canCheckout: gameService.canCheckout,
     newScore: state.newScore,
     legsToWin: gameService.match.settings.legsToWin,
-    winningPlayer: gameService.match.winningPlayer,
+    winningPlayer: gameService.matchWinningPlayer,
   );
 }

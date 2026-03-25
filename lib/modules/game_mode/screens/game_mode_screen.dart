@@ -19,7 +19,7 @@ class GameModeScreen extends StatelessWidget {
             children: <Widget>[
               PrimaryButton(
                 child: Text('X01'),
-                onPressed: () => context.goNamed('x01_settings'),
+                onTap: () => context.goNamed('x01_settings'),
               ),
             ].intersperse(const SizedBox(height: Spacing.xl)).toList(),
           ),

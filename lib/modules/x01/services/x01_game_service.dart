@@ -15,6 +15,17 @@ class X01GameService {
 
   bool get canUndo => currentLeg.turns.isNotEmpty || match.legs.length > 1;
 
+  Player? get matchWinningPlayer {
+    for (var player in match.players) {
+      int legsWon = match.legs.where((p) => p.winningPlayer == player).length;
+      // If the player has won enough legs to win the match set them as the winning player
+      if (match.settings.legsToWin == legsWon) {
+        return player;
+      }
+    }
+    return null;
+  }
+
   void startNewGame({required X01Settings settings}) {
     match = X01Match(
       players: settings.players,
@@ -74,16 +85,6 @@ class X01GameService {
           match = match.copyWith(winningPlayer: throwingPlayer);
         }
       }
-      // Leg finished but match not finished, add new leg with next starting player
-      if (match.winningPlayer == null) {
-        match.legs.add(
-          X01Leg(
-            startingPlayer: _getNextThrowingPlayer(
-              match.legs.last.startingPlayer,
-            ),
-          ),
-        );
-      }
     }
   }
 
@@ -91,6 +92,13 @@ class X01GameService {
     // If there are existing turns in the current leg remove the last turn
     if (currentLeg.turns.isNotEmpty) {
       currentLeg.turns.removeLast();
+      // If the current leg was finished, re-initialise and clear the winning player
+      if (currentLeg.isFinished) {
+        match.legs[match.legs.length - 1] = X01Leg(
+          startingPlayer: currentLeg.startingPlayer,
+          turns: currentLeg.turns,
+        );
+      }
       return;
     }
     // Undo the last turn of the last leg

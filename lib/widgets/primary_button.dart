@@ -4,14 +4,14 @@ import 'package:retro_darts/widgets/pixel_border.dart';
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
-    this.onPressed,
+    this.onTap,
     this.backgroundColour,
     this.foregroundColour,
     required this.child,
   });
 
   final Widget child;
-  final VoidCallback? onPressed;
+  final VoidCallback? onTap;
   final Color? backgroundColour;
   final Color? foregroundColour;
 
@@ -20,7 +20,7 @@ class PrimaryButton extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
-        onPressed: onPressed,
+        onPressed: onTap,
         style: ElevatedButton.styleFrom(
           shape: PixelBorder.solid(
             borderRadius: BorderRadius.circular(4),

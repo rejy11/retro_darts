@@ -11,7 +11,7 @@ class PlayerScore extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Opacity(
-      opacity: state.isThrowing ? 1 : 0.6,
+      opacity: state.isThrowing ? 1 : 0.5,
       child: Card(
         // Explicitly set margin otherwise a default of 4 is applied:
         margin: const EdgeInsets.all(0),
@@ -21,51 +21,29 @@ class PlayerScore extends StatelessWidget {
           color: Colors.black26,
         ),
         child: Padding(
-          padding: const EdgeInsets.all(6.0),
-          child: Stack(
+          padding: const EdgeInsets.all(10.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Positioned(
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 20),
-                    child: Text(
-                      state.player.name,
-                      style: const TextStyle(fontSize: 16),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
+              Text(
+                state.player.name,
+                style: const TextStyle(fontSize: 16),
+                textAlign: TextAlign.center,
               ),
-              Positioned(
-                child: Center(
-                  child: AnimatedNumberText(
-                    state.remainingScore,
-                    style: const TextStyle(fontSize: 32),
-                    duration: const Duration(milliseconds: 500),
-                    curve: Curves.easeIn,
-                  ),
-                ),
+              // SizedBox(height: 8),
+              AnimatedNumberText(
+                state.remainingScore,
+                style: const TextStyle(fontSize: 32),
+                duration: const Duration(milliseconds: 500),
+                curve: Curves.easeIn,
               ),
-              Positioned(
-                child: Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Text(
-                    'Legs won: ${state.legsWon.toString()}',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
+              if (state.checkoutRoute != null)
+                Text(state.checkoutRoute.toString()),
+              // Spacer(),
+              Text(
+                'Legs won: ${state.legsWon.toString()}',
+                style: Theme.of(context).textTheme.bodySmall,
               ),
-              state.checkoutRoute != null
-                  ? Positioned(
-                      child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 100),
-                          child: Text(state.checkoutRoute.toString()),
-                        ),
-                      ),
-                    )
-                  : const SizedBox(),
             ],
           ),
         ),
