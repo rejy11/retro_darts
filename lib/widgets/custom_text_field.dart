@@ -38,7 +38,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
       decoration: InputDecoration(
         counterText: '',
         hintText: widget.hintText,
-        border: InputBorder.none,
+        // border: InputBorder.none,
       ),
       onChanged: widget.onChanged,
       onTapOutside: (_) => FocusScope.of(context).requestFocus(FocusNode()),

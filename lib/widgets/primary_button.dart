@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:retro_darts/widgets/pixel_border.dart';
+import 'package:retro_darts/borders/pixel_border.dart';
 
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({

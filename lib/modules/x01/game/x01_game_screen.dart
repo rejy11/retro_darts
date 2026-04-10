@@ -26,6 +26,7 @@ class X01GameScreen extends StatelessWidget {
           }
         },
         builder: (context, state) {
+          final keyPadFlex = state.players.length > 2 ? 2 : 3;
           return Scaffold(
             appBar: AppBar(
               title: Text('First to ${state.legsToWin}'),
@@ -42,8 +43,14 @@ class X01GameScreen extends StatelessWidget {
                 child: Column(
                   spacing: 8,
                   children: [
-                    Expanded(child: PlayerScoreCards(state: state.players)),
-                    Expanded(child: Keypad(state: state)),
+                    Expanded(
+                      flex: 2,
+                      child: PlayerScoreCards(state: state.players),
+                    ),
+                    Expanded(
+                      flex: keyPadFlex,
+                      child: Keypad(state: state),
+                    ),
                   ],
                 ),
               ),

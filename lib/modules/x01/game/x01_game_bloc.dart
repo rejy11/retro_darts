@@ -62,16 +62,16 @@ class X01GameBloc extends Cubit<X01GameState> {
   }
 
   X01GameState _getStateFromService() => X01GameState(
-    players: gameService.match.players
-        .map(
-          (p) => X01GamePlayerState(
-            player: p,
-            remainingScore: gameService.remainingScoreForPlayer(player: p),
-            legsWon: gameService.legsWonForPlayer(player: p),
-            isThrowing: p == gameService.throwingPlayer,
-          ),
-        )
-        .toList(),
+    players: gameService.match.players.map((p) {
+      final remainingScore = gameService.remainingScoreForPlayer(player: p);
+      return X01GamePlayerState(
+        player: p,
+        remainingScore: remainingScore,
+        legsWon: gameService.legsWonForPlayer(player: p),
+        isThrowing: p == gameService.throwingPlayer,
+        checkoutRoute: gameService.checkoutRoute(remainingScore),
+      );
+    }).toList(),
     canUndo: gameService.canUndo,
     canCheckout: gameService.canCheckout,
     newScore: state.newScore,

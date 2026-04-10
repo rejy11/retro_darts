@@ -17,7 +17,6 @@ class X01Match {
     List<Player>? players,
     X01Settings? settings,
     List<X01Leg>? legs,
-    Player? winningPlayer,
   }) {
     return X01Match(
       players: players ?? this.players,

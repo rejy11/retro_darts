@@ -26,6 +26,8 @@ class X01GameService {
     return null;
   }
 
+  String? checkoutRoute(int remainingScore) => checkoutMap[remainingScore];
+
   void startNewGame({required X01Settings settings}) {
     match = X01Match(
       players: settings.players,
@@ -75,16 +77,12 @@ class X01GameService {
       turns: newTurns,
       winningPlayer: newRemaining == 0 ? throwingPlayer : null,
     );
-    // Check if match is finished
-    if (match.legs.last.isFinished) {
-      for (var player in match.players) {
-        int legsWon = match.legs.where((p) => p.winningPlayer == player).length;
-        // If the player has won enough legs to win the match set them as the winning player
-        if (match.settings.legsToWin == legsWon) {
-          // Match finished
-          match = match.copyWith(winningPlayer: throwingPlayer);
-        }
-      }
+    if (currentLeg.isFinished && matchWinningPlayer == null) {
+      match.legs.add(
+        X01Leg(
+          startingPlayer: _getNextThrowingPlayer(currentLeg.startingPlayer),
+        ),
+      );
     }
   }
 

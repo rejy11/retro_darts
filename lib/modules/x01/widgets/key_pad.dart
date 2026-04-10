@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:retro_darts/modules/x01/game/x01_game_bloc.dart';
 import 'package:retro_darts/modules/x01/game/x01_game_state.dart';
-import 'package:retro_darts/widgets/pixel_border.dart';
+import 'package:retro_darts/borders/pixel_border.dart';
 
 class Keypad extends StatelessWidget {
   const Keypad({super.key, required this.state});
@@ -65,7 +65,9 @@ class Keypad extends StatelessWidget {
       _NumberButton(3),
       _ActionButton(
         actionText: 'CHECK OUT',
-        onTap: () => context.read<X01GameBloc>().checkout(),
+        onTap: state.canCheckout
+            ? () => context.read<X01GameBloc>().checkout()
+            : null,
       ),
       _NumberButton(0),
       _ActionButton(

@@ -4,7 +4,6 @@ import 'package:retro_darts/models/player.dart';
 import 'package:retro_darts/modules/x01/models/x01_settings.dart';
 import 'package:retro_darts/modules/x01/settings/x01_settings_state.dart';
 import 'package:retro_darts/modules/x01/services/x01_game_service.dart';
-import 'package:retro_darts/modules/x01/game_constants.dart';
 
 class X01SettingsBloc extends Cubit<X01SettingsState> {
   X01SettingsBloc(super.state);
@@ -30,7 +29,7 @@ class X01SettingsBloc extends Cubit<X01SettingsState> {
   }
 
   void increaseNumberOfLegs() {
-    if (state.legsToWin == maxNumberOfLegs) return;
+    if (state.legsToWin == 21) return;
     emit(state.copyWith(legsToWin: state.legsToWin + 1));
   }
 

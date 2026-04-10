@@ -1,7 +1,7 @@
 import 'package:animated_text_lerp/animated_text_lerp.dart';
 import 'package:flutter/material.dart';
 import 'package:retro_darts/modules/x01/game/x01_game_state.dart';
-import 'package:retro_darts/widgets/pixel_border.dart';
+import 'package:retro_darts/borders/pixel_border.dart';
 
 class PlayerScore extends StatelessWidget {
   const PlayerScore({super.key, required this.state});
@@ -37,8 +37,12 @@ class PlayerScore extends StatelessWidget {
                 duration: const Duration(milliseconds: 500),
                 curve: Curves.easeIn,
               ),
-              if (state.checkoutRoute != null)
-                Text(state.checkoutRoute.toString()),
+              //if (state.checkoutRoute != null)
+              Text(
+                state.checkoutRoute != null
+                    ? state.checkoutRoute.toString()
+                    : '',
+              ),
               // Spacer(),
               Text(
                 'Legs won: ${state.legsWon.toString()}',
