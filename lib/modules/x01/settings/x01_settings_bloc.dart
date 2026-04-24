@@ -51,11 +51,16 @@ class X01SettingsBloc extends Cubit<X01SettingsState> {
 
   void removePlayer() {
     if (state.players.length == 2) return;
+    Player? newStartingPlayer;
+    if (state.players.last == state.startingPlayer) {
+      newStartingPlayer = state.players.first;
+    }
     emit(
       state.copyWith(
         players: state.players
             .where((p) => p.id != state.players.last.id)
             .toList(),
+        startingPlayer: newStartingPlayer,
       ),
     );
   }

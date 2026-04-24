@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:retro_darts/modules/x01/game/x01_game_state.dart';
+import 'package:retro_darts/modules/x01/game/x01_game_player_state.dart';
 import 'package:retro_darts/modules/x01/widgets/player_score.dart';
 
 class PlayerScoreCards extends StatelessWidget {

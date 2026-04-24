@@ -1,6 +1,6 @@
 import 'package:animated_text_lerp/animated_text_lerp.dart';
 import 'package:flutter/material.dart';
-import 'package:retro_darts/modules/x01/game/x01_game_state.dart';
+import 'package:retro_darts/modules/x01/game/x01_game_player_state.dart';
 import 'package:retro_darts/borders/pixel_border.dart';
 
 class PlayerScore extends StatelessWidget {
