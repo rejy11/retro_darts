@@ -83,5 +83,11 @@ void main() {
       expect(service.match.points.isEmpty, true);
       expect(service.match.currentDouble, DoubleType.one);
     });
+
+    test('does nothing when called on an empty game', () {
+      expect(() => service.undoPoint(), returnsNormally);
+      expect(service.match.points.isEmpty, true);
+      expect(service.match.currentDouble, DoubleType.one);
+    });
   });
 }

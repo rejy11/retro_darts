@@ -39,6 +39,7 @@ class DoubleChaseGameService {
   }
 
   void undoPoint() {
+    if (match.points.isEmpty) return;
     match.points.removeLast();
     final prevIndex = match.currentDouble.index - 1;
     if (prevIndex >= 0) {

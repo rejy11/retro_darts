@@ -45,11 +45,12 @@ class DoubleChaseGameScreen extends StatelessWidget {
                     (playerState) => Column(
                       children: [
                         PrimaryButton(
-                          onTap: () =>
-                              context.read<DoubleChaseGameBloc>().recordPoint(
-                                playerState.player,
-                                state.currentDouble,
-                              ),
+                          onTap: state.matchResult is InProgress
+                              ? () => context.read<DoubleChaseGameBloc>().recordPoint(
+                                  playerState.player,
+                                  state.currentDouble,
+                                )
+                              : null,
                           child: Padding(
                             padding: const EdgeInsets.all(8.0),
                             child: Column(
