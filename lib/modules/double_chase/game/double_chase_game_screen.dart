@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:retro_darts/main.dart';
 import 'package:retro_darts/modules/double_chase/game/double_chase_game_bloc.dart';
 import 'package:retro_darts/modules/double_chase/game/double_chase_game_state.dart';
+import 'package:retro_darts/modules/double_chase/models/match_result.dart';
 import 'package:retro_darts/modules/double_chase/services/double_chase_game_service.dart';
 import 'package:retro_darts/utils/spacing.dart';
 import 'package:retro_darts/widgets/primary_button.dart';
@@ -16,14 +18,17 @@ class DoubleChaseGameScreen extends StatelessWidget {
       create: (context) => DoubleChaseGameBloc(getIt<DoubleChaseGameService>()),
       child: BlocConsumer<DoubleChaseGameBloc, DoubleChaseGameState>(
         bloc: context.read(),
-        listener: (context, state) {},
+        listenWhen: (previous, current) =>
+            previous.matchResult is InProgress &&
+            (current.matchResult is Winner || current.matchResult is Tie),
+        listener: (context, state) =>
+            _showResultDialog(context, state.matchResult),
         builder: (context, state) => Scaffold(
           appBar: AppBar(
-            //title: Text('Double Chase'),
             actions: [
               IconButton(
                 onPressed: () => _showRestartDialog(context),
-                icon: Icon(Icons.refresh_sharp),
+                icon: const Icon(Icons.refresh_sharp),
               ),
             ],
           ),
@@ -70,6 +75,47 @@ class DoubleChaseGameScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  void _showResultDialog(BuildContext context, MatchResult result) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => switch (result) {
+        Winner() => AlertDialog(
+          title: const Text('Winner!'),
+          content: Text('${result.player.name} wins!'),
+          actions: [
+            TextButton(
+              onPressed: () => context.goNamed('double_chase_settings'),
+              child: const Text('Play Again'),
+            ),
+            TextButton(
+              onPressed: () => context.goNamed('game_mode'),
+              child: const Text('Back to Menu'),
+            ),
+          ],
+        ),
+        Tie() => AlertDialog(
+          title: const Text("It's a Tie!"),
+          content: Text(
+            '${result.tiedPlayers.map((p) => p.name).join(' & ')} '
+            'are tied — do a bull-off to decide the winner!',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => context.goNamed('double_chase_settings'),
+              child: const Text('Play Again'),
+            ),
+            TextButton(
+              onPressed: () => context.goNamed('game_mode'),
+              child: const Text('Back to Menu'),
+            ),
+          ],
+        ),
+        InProgress() => const SizedBox.shrink(),
+      },
     );
   }
 
