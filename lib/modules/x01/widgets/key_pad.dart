@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:retro_darts/modules/x01/game/x01_game_bloc.dart';
 import 'package:retro_darts/modules/x01/game/x01_game_state.dart';
-import 'package:retro_darts/borders/pixel_border.dart';
+import 'package:retro_darts/theme/app_theme.dart';
 
 class Keypad extends StatelessWidget {
   const Keypad({super.key, required this.state});
@@ -48,7 +48,10 @@ class Keypad extends StatelessWidget {
             : null,
       ),
       Center(
-        child: Text(state.newScore.toString(), style: TextStyle(fontSize: 24)),
+        child: Text(
+          state.newScore.toString(),
+          style: Theme.of(context).textTheme.displayMedium,
+        ),
       ),
       _ActionButton(
         actionText: 'CLEAR',
@@ -86,9 +89,11 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _Button(
+    final numpad = Theme.of(context).extension<NumpadKeyTheme>()!;
+    return _KeyButton(
       onTap: onTap,
-      child: Text(actionText, style: const TextStyle(fontSize: 12)),
+      decoration: numpad.actionDecoration,
+      child: Text(actionText, style: numpad.actionTextStyle, textAlign: TextAlign.center),
     );
   }
 }
@@ -100,31 +105,42 @@ class _NumberButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _Button(
+    final numpad = Theme.of(context).extension<NumpadKeyTheme>()!;
+    return _KeyButton(
       onTap: () => context.read<X01GameBloc>().updateNewScore(value),
-      child: Text(value.toString(), style: const TextStyle(fontSize: 24)),
+      decoration: numpad.decoration,
+      child: Text(value.toString(), style: numpad.textStyle),
     );
   }
 }
 
-class _Button extends StatelessWidget {
-  const _Button({required this.onTap, required this.child});
+class _KeyButton extends StatelessWidget {
+  const _KeyButton({
+    required this.onTap,
+    required this.decoration,
+    required this.child,
+  });
 
   final VoidCallback? onTap;
+  final BoxDecoration decoration;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton(
-      onPressed: onTap,
-      style: ElevatedButton.styleFrom(
-        shape: PixelBorder.solid(
-          borderRadius: BorderRadius.circular(4),
-          pixelSize: 2,
-          color: Colors.black26,
+    return Opacity(
+      opacity: onTap != null ? 1.0 : 0.4,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(6),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Ink(
+            decoration: decoration,
+            child: Center(child: child),
+          ),
         ),
       ),
-      child: child,
     );
   }
 }

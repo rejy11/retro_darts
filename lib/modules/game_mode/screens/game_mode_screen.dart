@@ -18,11 +18,11 @@ class GameModeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
               PrimaryButton(
-                child: Text('Classic'),
+                child: const Text('Classic'),
                 onTap: () => context.goNamed('x01_settings'),
               ),
               PrimaryButton(
-                child: Text('Double Chase'),
+                child: const Text('Double Chase'),
                 onTap: () => context.goNamed('double_chase_settings'),
               ),
             ].intersperse(const SizedBox(height: Spacing.l)).toList(),

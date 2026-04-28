@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:retro_darts/borders/pixel_border.dart';
 
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
@@ -22,11 +21,6 @@ class PrimaryButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
-          shape: PixelBorder.solid(
-            borderRadius: BorderRadius.circular(4),
-            pixelSize: 2,
-            color: Colors.black26,
-          ),
           backgroundColor: backgroundColour,
           foregroundColor: foregroundColour,
         ),
