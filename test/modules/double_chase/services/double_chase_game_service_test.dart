@@ -67,4 +67,21 @@ void main() {
       );
     });
   });
+
+  group('undoPoint', () {
+    test('removes the last point and decrements currentDouble', () {
+      service.recordPoint(alice, DoubleType.one);
+      service.recordPoint(bob, DoubleType.two);
+      service.undoPoint();
+      expect(service.match.points.length, 1);
+      expect(service.match.currentDouble, DoubleType.two);
+    });
+
+    test('does not crash when undoing the first point (currentDouble at D1)', () {
+      service.recordPoint(alice, DoubleType.one);
+      expect(() => service.undoPoint(), returnsNormally);
+      expect(service.match.points.isEmpty, true);
+      expect(service.match.currentDouble, DoubleType.one);
+    });
+  });
 }

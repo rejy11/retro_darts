@@ -40,8 +40,9 @@ class DoubleChaseGameService {
 
   void undoPoint() {
     match.points.removeLast();
-    match = match.copyWith(
-      currentDouble: DoubleType.values[match.currentDouble.index - 1],
-    );
+    final prevIndex = match.currentDouble.index - 1;
+    if (prevIndex >= 0) {
+      match = match.copyWith(currentDouble: DoubleType.values[prevIndex]);
+    }
   }
 }
