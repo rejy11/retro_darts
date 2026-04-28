@@ -3,6 +3,7 @@ import 'package:retro_darts/models/player.dart';
 import 'package:retro_darts/modules/double_chase/game/double_chase_game_state.dart';
 import 'package:retro_darts/modules/double_chase/game/double_chase_player_game_state.dart';
 import 'package:retro_darts/modules/double_chase/models/double_type.dart';
+import 'package:retro_darts/modules/double_chase/models/match_result.dart';
 import 'package:retro_darts/modules/double_chase/services/double_chase_game_service.dart';
 
 class DoubleChaseGameBloc extends Cubit<DoubleChaseGameState> {
@@ -13,6 +14,7 @@ class DoubleChaseGameBloc extends Cubit<DoubleChaseGameState> {
               .map((p) => DoubleChasePlayerGameState(player: p, score: 0))
               .toList(),
           currentDouble: service.match.currentDouble,
+          matchResult: InProgress(),
         ),
       );
 
@@ -20,34 +22,26 @@ class DoubleChaseGameBloc extends Cubit<DoubleChaseGameState> {
 
   void recordPoint(Player player, DoubleType double) {
     service.recordPoint(player, double);
-    emit(
-      DoubleChaseGameState(
-        players: _getPlayerStatesFromService(),
-        currentDouble: service.match.currentDouble,
-      ),
-    );
+    emit(_stateFromService());
   }
 
   void undoPoint() {
     service.undoPoint();
-    emit(
-      DoubleChaseGameState(
-        players: _getPlayerStatesFromService(),
-        currentDouble: service.match.currentDouble,
-      ),
-    );
+    emit(_stateFromService());
   }
 
-  List<DoubleChasePlayerGameState> _getPlayerStatesFromService() {
-    List<DoubleChasePlayerGameState> playerStates = [];
-    for (var player in service.match.players) {
-      final playerScore = service.match.points
+  DoubleChaseGameState _stateFromService() => DoubleChaseGameState(
+    players: _playerStatesFromService(),
+    currentDouble: service.match.currentDouble,
+    matchResult: service.matchResult,
+  );
+
+  List<DoubleChasePlayerGameState> _playerStatesFromService() {
+    return service.match.players.map((player) {
+      final score = service.match.points
           .where((point) => point.player == player)
           .length;
-      playerStates.add(
-        DoubleChasePlayerGameState(player: player, score: playerScore),
-      );
-    }
-    return playerStates;
+      return DoubleChasePlayerGameState(player: player, score: score);
+    }).toList();
   }
 }
