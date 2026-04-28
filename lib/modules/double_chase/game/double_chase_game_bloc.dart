@@ -3,7 +3,6 @@ import 'package:retro_darts/models/player.dart';
 import 'package:retro_darts/modules/double_chase/game/double_chase_game_state.dart';
 import 'package:retro_darts/modules/double_chase/game/double_chase_player_game_state.dart';
 import 'package:retro_darts/modules/double_chase/models/double_type.dart';
-import 'package:retro_darts/modules/double_chase/models/match_result.dart';
 import 'package:retro_darts/modules/double_chase/services/double_chase_game_service.dart';
 
 class DoubleChaseGameBloc extends Cubit<DoubleChaseGameState> {
@@ -14,7 +13,7 @@ class DoubleChaseGameBloc extends Cubit<DoubleChaseGameState> {
               .map((p) => DoubleChasePlayerGameState(player: p, score: 0))
               .toList(),
           currentDouble: service.match.currentDouble,
-          matchResult: InProgress(),
+          matchResult: service.matchResult,
         ),
       );
 
