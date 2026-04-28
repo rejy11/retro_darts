@@ -17,7 +17,6 @@ class DoubleChaseGameScreen extends StatelessWidget {
     return BlocProvider<DoubleChaseGameBloc>(
       create: (context) => DoubleChaseGameBloc(getIt<DoubleChaseGameService>()),
       child: BlocConsumer<DoubleChaseGameBloc, DoubleChaseGameState>(
-        bloc: context.read(),
         listenWhen: (previous, current) =>
             previous.matchResult is InProgress &&
             (current.matchResult is Winner || current.matchResult is Tie),
@@ -79,6 +78,7 @@ class DoubleChaseGameScreen extends StatelessWidget {
   }
 
   void _showResultDialog(BuildContext context, MatchResult result) {
+    assert(result is! InProgress);
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -88,11 +88,11 @@ class DoubleChaseGameScreen extends StatelessWidget {
           content: Text('${result.player.name} wins!'),
           actions: [
             TextButton(
-              onPressed: () => context.goNamed('double_chase_settings'),
+              onPressed: () => dialogContext.goNamed('double_chase_settings'),
               child: const Text('Play Again'),
             ),
             TextButton(
-              onPressed: () => context.goNamed('game_mode'),
+              onPressed: () => dialogContext.goNamed('game_mode'),
               child: const Text('Back to Menu'),
             ),
           ],
@@ -105,16 +105,16 @@ class DoubleChaseGameScreen extends StatelessWidget {
           ),
           actions: [
             TextButton(
-              onPressed: () => context.goNamed('double_chase_settings'),
+              onPressed: () => dialogContext.goNamed('double_chase_settings'),
               child: const Text('Play Again'),
             ),
             TextButton(
-              onPressed: () => context.goNamed('game_mode'),
+              onPressed: () => dialogContext.goNamed('game_mode'),
               child: const Text('Back to Menu'),
             ),
           ],
         ),
-        InProgress() => const SizedBox.shrink(),
+        InProgress() => throw StateError('unreachable'),
       },
     );
   }
