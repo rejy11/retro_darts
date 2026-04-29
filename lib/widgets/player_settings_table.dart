@@ -11,17 +11,17 @@ class PlayerSettingsTable extends StatelessWidget {
     required this.players,
     required this.onAddPlayer,
     required this.onRemovePlayer,
-    required this.startingPlayer,
+    this.startingPlayer,
     required this.onUpdatePlayerName,
-    required this.onUpdateStartingPlayer,
+    this.onUpdateStartingPlayer,
   });
 
   final List<Player> players;
-  final Player startingPlayer;
+  final Player? startingPlayer;
   final VoidCallback onAddPlayer;
   final VoidCallback onRemovePlayer;
   final Function(Player player, String value) onUpdatePlayerName;
-  final Function(Player player) onUpdateStartingPlayer;
+  final Function(Player player)? onUpdateStartingPlayer;
 
   @override
   Widget build(BuildContext context) {
@@ -38,25 +38,26 @@ class PlayerSettingsTable extends StatelessWidget {
                 onIncrement: onAddPlayer,
                 onDecrement: onRemovePlayer,
               ),
-              Column(
-                children: [
-                  Align(
-                    alignment: AlignmentGeometry.centerRight,
-                    child: Text(
-                      'Throwing',
-                      style: Theme.of(context).textTheme.bodySmall,
+              if (startingPlayer != null)
+                Column(
+                  children: [
+                    Align(
+                      alignment: AlignmentGeometry.centerRight,
+                      child: Text(
+                        'Throwing',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: Spacing.s),
-                  Align(
-                    alignment: AlignmentGeometry.centerRight,
-                    child: Text(
-                      'first?',
-                      style: Theme.of(context).textTheme.bodySmall,
+                    const SizedBox(height: Spacing.s),
+                    Align(
+                      alignment: AlignmentGeometry.centerRight,
+                      child: Text(
+                        'first?',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
             ],
           ),
           const SizedBox(height: Spacing.l),
@@ -78,13 +79,16 @@ class PlayerSettingsTable extends StatelessWidget {
                 onChanged: (value) => onUpdatePlayerName(player, value),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(left: Spacing.m, right: 18),
-              child: Checkbox(
-                value: player == startingPlayer,
-                onChanged: (value) => onUpdateStartingPlayer(player),
+            if (startingPlayer != null)
+              Padding(
+                padding: const EdgeInsets.only(left: Spacing.m, right: 18),
+                child: Checkbox(
+                  value: player == startingPlayer,
+                  onChanged: onUpdateStartingPlayer != null
+                      ? (value) => onUpdateStartingPlayer!(player)
+                      : null,
+                ),
               ),
-            ),
           ],
         ),
         SizedBox(height: Spacing.m),

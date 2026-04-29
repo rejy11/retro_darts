@@ -23,10 +23,6 @@ class DoubleChaseSettingsBloc extends Cubit<DoubleChaseSettingsState> {
     emit(state.copyWith(players: updatedPlayers));
   }
 
-  void updateStartingPlayer(Player player) {
-    emit(state.copyWith(startingPlayer: player));
-  }
-
   void addPlayer() {
     if (state.players.length == 4) return;
     final newPlayerId = state.players.length + 1;
@@ -36,16 +32,11 @@ class DoubleChaseSettingsBloc extends Cubit<DoubleChaseSettingsState> {
 
   void removePlayer() {
     if (state.players.length == 2) return;
-    Player? newStartingPlayer;
-    if (state.players.last == state.startingPlayer) {
-      newStartingPlayer = state.players.first;
-    }
     emit(
       state.copyWith(
         players: state.players
             .where((p) => p.id != state.players.last.id)
             .toList(),
-        startingPlayer: newStartingPlayer,
       ),
     );
   }

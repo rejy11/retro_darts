@@ -18,7 +18,7 @@ class DoubleChaseSettingsScreen extends StatelessWidget {
       Player(id: 2, name: 'Player 2'),
     ];
     final bloc = DoubleChaseSettingsBloc(
-      DoubleChaseSettingsState(players: players, startingPlayer: players.first),
+      DoubleChaseSettingsState(players: players),
     );
     return BlocProvider(
       create: (context) => bloc,
@@ -35,9 +35,7 @@ class DoubleChaseSettingsScreen extends StatelessWidget {
                   players: state.players,
                   onAddPlayer: bloc.addPlayer,
                   onRemovePlayer: bloc.removePlayer,
-                  startingPlayer: state.startingPlayer,
                   onUpdatePlayerName: bloc.updatePlayerName,
-                  onUpdateStartingPlayer: bloc.updateStartingPlayer,
                 ),
               ),
               bottomNavigationBar: Padding(
