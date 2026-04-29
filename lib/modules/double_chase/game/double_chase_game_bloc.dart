@@ -14,6 +14,7 @@ class DoubleChaseGameBloc extends Cubit<DoubleChaseGameState> {
               .toList(),
           currentDouble: service.match.currentDouble,
           matchResult: service.matchResult,
+          points: List.unmodifiable(service.match.points),
         ),
       );
 
@@ -38,6 +39,7 @@ class DoubleChaseGameBloc extends Cubit<DoubleChaseGameState> {
     players: _playerStatesFromService(),
     currentDouble: service.match.currentDouble,
     matchResult: service.matchResult,
+    points: List.unmodifiable(service.match.points),
   );
 
   List<DoubleChasePlayerGameState> _playerStatesFromService() {

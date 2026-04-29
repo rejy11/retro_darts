@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:retro_darts/extensions/iterable_extensions.dart';
 import 'package:retro_darts/main.dart';
 import 'package:retro_darts/modules/double_chase/game/double_chase_game_bloc.dart';
 import 'package:retro_darts/modules/double_chase/game/double_chase_game_state.dart';
+import 'package:retro_darts/modules/double_chase/models/double_chase_point.dart';
+import 'package:retro_darts/modules/double_chase/models/double_type.dart';
 import 'package:retro_darts/modules/double_chase/models/match_result.dart';
 import 'package:retro_darts/modules/double_chase/services/double_chase_game_service.dart';
 import 'package:retro_darts/dialogs/custom_alert_dialog.dart';
+import 'package:retro_darts/theme/color_tokens.dart';
 import 'package:retro_darts/utils/spacing.dart';
 import 'package:retro_darts/widgets/primary_button.dart';
 
@@ -33,24 +37,29 @@ class DoubleChaseGameScreen extends StatelessWidget {
             ],
           ),
           body: SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(Spacing.screenPadding),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    state.currentDouble.name,
-                    style: TextTheme.of(context).headlineLarge,
+                  Center(
+                    child: Text(
+                      state.currentDouble.name,
+                      style: TextTheme.of(context).headlineLarge,
+                    ),
                   ),
-                  const SizedBox(height: Spacing.xl),
+                  const SizedBox(height: Spacing.xxl),
                   ...state.players.map(
                     (playerState) => Column(
                       children: [
                         PrimaryButton(
                           onTap: state.matchResult is InProgress
-                              ? () => context.read<DoubleChaseGameBloc>().recordPoint(
-                                  playerState.player,
-                                  state.currentDouble,
-                                )
+                              ? () => context
+                                    .read<DoubleChaseGameBloc>()
+                                    .recordPoint(
+                                      playerState.player,
+                                      state.currentDouble,
+                                    )
                               : null,
                           child: Padding(
                             padding: const EdgeInsets.all(8.0),
@@ -58,10 +67,23 @@ class DoubleChaseGameScreen extends StatelessWidget {
                               children: [
                                 Text(
                                   playerState.player.name,
-                                  style: TextTheme.of(context).bodyLarge,
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onPrimary,
+                                  ),
                                 ),
-                                const SizedBox(height: Spacing.s),
-                                Text('Score: ${playerState.score}'),
+                                const SizedBox(height: Spacing.l),
+                                Text(
+                                  'Score: ${playerState.score}',
+                                  style: TextStyle(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onPrimary,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -70,12 +92,67 @@ class DoubleChaseGameScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      OutlinedButton(
+                        onPressed: () =>
+                            context.read<DoubleChaseGameBloc>().undoPoint(),
+                        child: Text('UNDO'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: Spacing.xxl),
+                  _buildShotHistory(context, state),
                 ],
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildShotHistory(BuildContext context, DoubleChaseGameState state) {
+    final theme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Shot History', style: theme.titleSmall),
+        const SizedBox(height: Spacing.l),
+        const Divider(),
+        ...DoubleType.values
+            .map<Widget>((d) {
+              final DoubleChasePoint? hit = state.points
+                  .where((p) => p.double == d)
+                  .firstOrNull;
+              final isNext =
+                  d == state.currentDouble && state.matchResult is InProgress;
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: Spacing.m),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      d.name,
+                      style: theme.labelSmall?.copyWith(
+                        color: isNext
+                            ? NeonColors.accentTeal
+                            : NeonColors.textSecondary,
+                      ),
+                    ),
+                    Text(
+                      hit?.player.name ?? '',
+                      style: theme.labelSmall?.copyWith(
+                        color: NeonColors.accentTeal,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            })
+            .intersperse(Divider(), end: true),
+      ],
     );
   }
 
