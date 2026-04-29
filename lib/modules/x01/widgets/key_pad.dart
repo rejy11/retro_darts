@@ -50,7 +50,7 @@ class Keypad extends StatelessWidget {
       Center(
         child: Text(
           state.newScore.toString(),
-          style: Theme.of(context).textTheme.displayMedium,
+          style: Theme.of(context).textTheme.displaySmall,
         ),
       ),
       _ActionButton(
@@ -93,7 +93,11 @@ class _ActionButton extends StatelessWidget {
     return _KeyButton(
       onTap: onTap,
       decoration: numpad.actionDecoration,
-      child: Text(actionText, style: numpad.actionTextStyle, textAlign: TextAlign.center),
+      child: Text(
+        actionText,
+        style: numpad.actionTextStyle,
+        textAlign: TextAlign.center,
+      ),
     );
   }
 }
@@ -137,7 +141,10 @@ class _KeyButton extends StatelessWidget {
           onTap: onTap,
           child: Ink(
             decoration: decoration,
-            child: Center(child: child),
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: Center(child: child),
+            ),
           ),
         ),
       ),

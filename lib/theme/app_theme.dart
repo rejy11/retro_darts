@@ -36,6 +36,11 @@ abstract class AppTheme {
           color: NeonColors.textPrimary,
           letterSpacing: 2,
         ),
+        displaySmall: TextStyle(
+          fontSize: 24,
+          color: NeonColors.textPrimary,
+          letterSpacing: 2,
+        ),
         headlineMedium: TextStyle(
           fontSize: 14,
           color: NeonColors.textPrimary,
@@ -216,7 +221,7 @@ class NumpadKeyTheme extends ThemeExtension<NumpadKeyTheme> {
       ),
     ),
     actionTextStyle: GoogleFonts.pressStart2p(
-      fontSize: 8,
+      fontSize: 12,
       color: NeonColors.accentOrange,
       letterSpacing: 0.5,
     ),
