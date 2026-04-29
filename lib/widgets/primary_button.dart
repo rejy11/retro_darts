@@ -18,14 +18,7 @@ class PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      child: ElevatedButton(
-        onPressed: onTap,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: backgroundColour,
-          foregroundColor: foregroundColour,
-        ),
-        child: child,
-      ),
+      child: ElevatedButton(onPressed: onTap, child: child),
     );
   }
 }

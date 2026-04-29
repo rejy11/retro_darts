@@ -32,7 +32,7 @@ class NumberStepper extends StatelessWidget {
         _buildButton(context, '-', onDecrement),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(content, style: Theme.of(context).textTheme.bodyMedium),
+          child: Text(content, style: Theme.of(context).textTheme.bodyLarge),
         ),
         _buildButton(context, '+', onIncrement),
       ],

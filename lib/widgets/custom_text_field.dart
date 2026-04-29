@@ -38,7 +38,13 @@ class _CustomTextFieldState extends State<CustomTextField> {
       decoration: InputDecoration(
         counterText: '',
         hintText: widget.hintText,
-        // border: InputBorder.none,
+        hintFadeDuration: Duration(seconds: 1),
+        hintStyle: TextStyle(
+          fontSize: 14,
+          color: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.color?.withValues(alpha: 0.5),
+        ),
       ),
       onChanged: widget.onChanged,
       onTapOutside: (_) => FocusScope.of(context).requestFocus(FocusNode()),
