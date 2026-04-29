@@ -29,6 +29,11 @@ class DoubleChaseGameBloc extends Cubit<DoubleChaseGameState> {
     emit(_stateFromService());
   }
 
+  void restart() {
+    service.startNewGame(service.match.players);
+    emit(_stateFromService());
+  }
+
   DoubleChaseGameState _stateFromService() => DoubleChaseGameState(
     players: _playerStatesFromService(),
     currentDouble: service.match.currentDouble,
