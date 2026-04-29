@@ -65,6 +65,7 @@ abstract class AppTheme {
       backgroundColor: NeonColors.background,
       foregroundColor: NeonColors.textPrimary,
       elevation: 0,
+      scrolledUnderElevation: 0,
       centerTitle: true,
       titleTextStyle: GoogleFonts.pressStart2p(
         fontSize: 12,

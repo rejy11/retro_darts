@@ -28,85 +28,93 @@ class DoubleChaseGameScreen extends StatelessWidget {
         listener: (context, state) =>
             _showResultDialog(context, state.matchResult),
         builder: (context, state) => Scaffold(
-          appBar: AppBar(
-            actions: [
-              IconButton(
-                onPressed: () => _showRestartDialog(context),
-                icon: const Icon(Icons.refresh_sharp),
-              ),
-            ],
-          ),
-          body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(Spacing.screenPadding),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Text(
-                      state.currentDouble.name,
-                      style: TextTheme.of(context).headlineLarge,
-                    ),
+          body: CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                pinned: true,
+                expandedHeight: 120.0,
+                actions: [
+                  IconButton(
+                    onPressed: () => _showRestartDialog(context),
+                    icon: const Icon(Icons.refresh_sharp),
                   ),
-                  const SizedBox(height: Spacing.xxl),
-                  ...state.players.map(
-                    (playerState) => Column(
+                ],
+                flexibleSpace: FlexibleSpaceBar(
+                  title: Text(state.currentDouble.name),
+                  centerTitle: true,
+                  collapseMode: CollapseMode.pin,
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.all(Spacing.screenPadding),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        PrimaryButton(
-                          onTap: state.matchResult is InProgress
-                              ? () => context
-                                    .read<DoubleChaseGameBloc>()
-                                    .recordPoint(
-                                      playerState.player,
-                                      state.currentDouble,
-                                    )
-                              : null,
-                          child: Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Column(
-                              children: [
-                                Text(
-                                  playerState.player.name,
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onPrimary,
+                        ...state.players.map(
+                          (playerState) => Column(
+                            children: [
+                              PrimaryButton(
+                                onTap: state.matchResult is InProgress
+                                    ? () => context
+                                          .read<DoubleChaseGameBloc>()
+                                          .recordPoint(
+                                            playerState.player,
+                                            state.currentDouble,
+                                          )
+                                    : null,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        playerState.player.name,
+                                        style: TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold,
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.onPrimary,
+                                        ),
+                                      ),
+                                      const SizedBox(height: Spacing.l),
+                                      Text(
+                                        'Score: ${playerState.score}',
+                                        style: TextStyle(
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.onPrimary,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                const SizedBox(height: Spacing.l),
-                                Text(
-                                  'Score: ${playerState.score}',
-                                  style: TextStyle(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onPrimary,
-                                  ),
-                                ),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(height: Spacing.l),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: Spacing.l),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            OutlinedButton(
+                              onPressed: () => context
+                                  .read<DoubleChaseGameBloc>()
+                                  .undoPoint(),
+                              child: const Text('UNDO'),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: Spacing.xxl),
+                        _buildShotHistory(context, state),
                       ],
                     ),
                   ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      OutlinedButton(
-                        onPressed: () =>
-                            context.read<DoubleChaseGameBloc>().undoPoint(),
-                        child: Text('UNDO'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: Spacing.xxl),
-                  _buildShotHistory(context, state),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
       ),
