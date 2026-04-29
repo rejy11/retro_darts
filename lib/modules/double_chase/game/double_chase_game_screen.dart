@@ -6,6 +6,7 @@ import 'package:retro_darts/modules/double_chase/game/double_chase_game_bloc.dar
 import 'package:retro_darts/modules/double_chase/game/double_chase_game_state.dart';
 import 'package:retro_darts/modules/double_chase/models/match_result.dart';
 import 'package:retro_darts/modules/double_chase/services/double_chase_game_service.dart';
+import 'package:retro_darts/dialogs/custom_alert_dialog.dart';
 import 'package:retro_darts/utils/spacing.dart';
 import 'package:retro_darts/widgets/primary_button.dart';
 
@@ -120,5 +121,23 @@ class DoubleChaseGameScreen extends StatelessWidget {
     );
   }
 
-  void _showRestartDialog(BuildContext context) {}
+  void _showRestartDialog(BuildContext context) => showDialog(
+    context: context,
+    builder: (_) => createAlertDialog(
+      titleText: 'Restart?',
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('CANCEL'),
+        ),
+        TextButton(
+          onPressed: () {
+            context.read<DoubleChaseGameBloc>().restart();
+            Navigator.of(context).pop();
+          },
+          child: const Text('YES'),
+        ),
+      ],
+    ),
+  );
 }
